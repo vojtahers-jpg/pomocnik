@@ -16,13 +16,14 @@ interface Props {
   onSnooze?: (id: string) => void
   onPatchNote?: (id: string, note: string) => void
   onPatch?: (id: string, patch: Partial<Task>) => void
+  onEdit?: (task: Task) => void
   index?: number
 }
 
 const SWIPE_THRESHOLD = 80
 const TRAY_WIDTH = 160 // enough for two action buttons
 
-export function TaskItem({ task, showList, onToggleDone, onDelete, onStar, onSnooze, onPatchNote, onPatch, index = 0 }: Props) {
+export function TaskItem({ task, showList, onToggleDone, onDelete, onStar, onSnooze, onPatchNote, onPatch, onEdit, index = 0 }: Props) {
   const [x, setX] = useState(0)
   const [removing, setRemoving] = useState<'done' | 'delete' | null>(null)
   const [showTray, setShowTray] = useState(false)
@@ -239,6 +240,19 @@ export function TaskItem({ task, showList, onToggleDone, onDelete, onStar, onSno
           onClick={(e) => { e.stopPropagation(); setNoteEditorOpen(true) }}
         >
           + Přidat poznámku
+        </button>
+      )}
+
+      {/* Úprava celého úkolu (název, termín, seznam, opakování…) */}
+      {expanded && onEdit && (
+        <button
+          className="task-edit-btn"
+          onClick={(e) => { e.stopPropagation(); onEdit(task) }}
+        >
+          <svg width="11" height="11" viewBox="0 0 14 14" fill="none">
+            <path d="M9 2l3 3L4 13H1v-3L9 2z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round"/>
+          </svg>
+          Upravit úkol
         </button>
       )}
 

@@ -14,7 +14,7 @@ import { db } from './firebase'
  * S Firebase → users/{uid}/{kolekce} (pravidla už pokrývají celý strom uživatele,
  * offline cache řeší Firestore). Bez Firebase (lokální vývoj) → localStorage.
  */
-export type BizCollection = 'jobs' | 'expenses' | 'goals'
+export type BizCollection = 'jobs' | 'expenses' | 'goals' | 'favorites'
 
 type Doc = { id: string; createdAt: number; updatedAt: number }
 

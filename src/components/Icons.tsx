@@ -70,6 +70,17 @@ export function IconCalendar({ size = 20 }: IconProps) {
   )
 }
 
+/** Historie – hodiny se šipkou zpět */
+export function IconHistory({ size = 20 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <path d="M3.5 12a8.5 8.5 0 1 0 2.5-6" />
+      <path d="M3.5 3.5V8H8" />
+      <path d="M12 7.5V12l3 2" />
+    </svg>
+  )
+}
+
 /** Nastavení – ozubené kolo */
 export function IconSettings({ size = 20 }: IconProps) {
   return (

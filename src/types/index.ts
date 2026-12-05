@@ -71,6 +71,17 @@ export interface Job {
   updatedAt: number
 }
 
+/** Oblíbená (opakovaná) zakázka – šablona pro rychlé zadání další stejné */
+export interface JobFavorite {
+  id: string
+  client: string
+  title: string
+  amount: number
+  note?: string
+  createdAt: number
+  updatedAt: number
+}
+
 export type ExpenseCategory = 'software' | 'hardware' | 'transport' | 'marketing' | 'other'
 export const EXPENSE_CATEGORIES: ExpenseCategory[] = ['software', 'hardware', 'transport', 'marketing', 'other']
 

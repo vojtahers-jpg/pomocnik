@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { Job, Expense, Goal, JobStatus, ExpenseCategory } from '../../types'
+import type { Job, Expense, Goal, JobStatus, ExpenseCategory, JobFavorite } from '../../types'
 import { JOB_STATUSES, EXPENSE_CATEGORIES } from '../../types'
 import { parseJobInput, parseExpenseInput, findAmount, JOB_STATUS_LABEL, EXPENSE_CATEGORY_LABEL, formatCZK } from '../../lib/money'
 import { toDateInput, fromDateInput } from './shared'
@@ -12,6 +12,7 @@ export type SheetKind = 'job' | 'expense' | 'goal' | 'deposit'
 export type JobDraft = Omit<Job, 'id' | 'createdAt' | 'updatedAt'>
 export type ExpenseDraft = Omit<Expense, 'id' | 'createdAt' | 'updatedAt'>
 export type GoalDraft = Omit<Goal, 'id' | 'createdAt' | 'updatedAt'>
+export type FavoriteDraft = Omit<JobFavorite, 'id' | 'createdAt' | 'updatedAt'>
 
 interface Props {
   open: boolean
@@ -22,6 +23,9 @@ interface Props {
   onClose: () => void
   onSaveJob: (draft: JobDraft, existing: Job | null) => void
   onDeleteJob: (job: Job) => void
+  favorites: JobFavorite[]
+  onSaveFavorite: (f: FavoriteDraft) => void
+  onDeleteFavorite: (f: JobFavorite) => void
   onSaveExpense: (draft: ExpenseDraft, existing: Expense | null) => void
   onDeleteExpense: (e: Expense) => void
   onSaveGoal: (draft: GoalDraft, existing: Goal | null) => void
@@ -32,6 +36,9 @@ interface Props {
 /** „25 000“ / „25k“ v poli částky → číslo */
 const readAmount = (s: string) => findAmount(s)?.amount ?? NaN
 const showAmount = (n: number | null | undefined) => (n ? String(n) : '')
+
+/** Klíč oblíbené zakázky: stejný klient + stejná práce = stejná oblíbená */
+const favKey = (client: string, title: string) => `${client.trim().toLowerCase()}|${title.trim().toLowerCase()}`
 
 const TITLES: Record<SheetKind, [string, string]> = {
   job: ['Nová zakázka', 'Upravit zakázku'],
@@ -60,6 +67,9 @@ export function BusinessSheet(p: Props) {
   const [filled, setFilled] = useState(0) // zvýší se po naplnění formuláře
   const [invoice, setInvoice] = useState<{ state: 'idle' | 'reading' | 'done' | 'error'; msg: string }>({ state: 'idle', msg: '' })
   const fileRef = useRef<HTMLInputElement>(null)
+  const [favOn, setFavOn] = useState(false)       // hvězdička ve formuláři
+  const [favUsed, setFavUsed] = useState<string | null>(null) // id oblíbené, ze které je formulář vyplněný
+  const [favRemove, setFavRemove] = useState<string | null>(null) // čip čekající na potvrzení odebrání
 
   useLockedSheetHeight(panelRef, open, filled)
 
@@ -69,6 +79,9 @@ export function BusinessSheet(p: Props) {
     setQuick('')
     setConfirmDelete(false)
     setInvoice({ state: 'idle', msg: '' })
+    setFavUsed(null)
+    setFavRemove(null)
+    setFavOn(!!(kind === 'job' && p.job && p.favorites.some((f) => favKey(f.client, f.title) === favKey(p.job!.client, p.job!.title))))
     const today = toDateInput(Date.now())
     if (kind === 'job') {
       const j = p.job
@@ -151,6 +164,22 @@ export function BusinessSheet(p: Props) {
     navigator.vibrate?.(10)
   }
 
+  // Oblíbené (opakované) zakázky
+  const matchFav = p.favorites.find((f) => favKey(f.client, f.title) === favKey(client, title))
+  const useFavorite = (f: JobFavorite) => {
+    setQuick('')
+    setClient(f.client); setTitle(f.title); setAmount(showAmount(f.amount)); setNote(f.note ?? '')
+    setStatus('agreed'); setDate(toDateInput(Date.now())); setDue('')
+    setFavUsed(f.id); setFavOn(true); setFavRemove(null)
+    navigator.vibrate?.(8)
+  }
+  const removeFavorite = (f: JobFavorite) => {
+    if (favRemove !== f.id) { setFavRemove(f.id); return }
+    p.onDeleteFavorite(f)
+    setFavRemove(null)
+    if (favUsed === f.id) { setFavUsed(null); setFavOn(false) }
+  }
+
   const value = readAmount(amount)
   const valid = Number.isFinite(value) && value > 0 && (kind === 'deposit' || title.trim().length > 0 || (kind === 'job' && client.trim().length > 0))
 
@@ -164,6 +193,9 @@ export function BusinessSheet(p: Props) {
         title: title.trim(), client: client.trim(), amount: value, status,
         date: fromDateInput(date) ?? now, dueAt: fromDateInput(due), paidAt, note: note.trim(),
       }, prev)
+      // Hvězdička: uložit jako oblíbenou / odebrat z oblíbených
+      if (favOn && !matchFav) p.onSaveFavorite({ client: client.trim(), title: title.trim(), amount: value, ...(note.trim() ? { note: note.trim() } : {}) })
+      if (!favOn && matchFav) p.onDeleteFavorite(matchFav)
     } else if (kind === 'expense') {
       p.onSaveExpense({ title: title.trim(), amount: value, category, date: fromDateInput(date) ?? now }, p.expense ?? null)
     } else if (kind === 'goal') {
@@ -190,6 +222,30 @@ export function BusinessSheet(p: Props) {
       <h2 className="biz-sheet-title">
         {kind === 'deposit' && p.goal ? `Vložit na ${p.goal.name}` : TITLES[kind][editing ? 1 : 0]}
       </h2>
+
+      {!editing && kind === 'job' && p.favorites.length > 0 && (
+        <div className="biz-favs" aria-label="Oblíbené zakázky">
+          {p.favorites.map((f) => (
+            <span key={f.id} className={`biz-fav${favUsed === f.id ? ' active' : ''}${favRemove === f.id ? ' confirm' : ''}`}>
+              <button type="button" className="biz-fav-use" onClick={() => useFavorite(f)}>
+                <span className="biz-fav-star">★</span>
+                <span className="biz-fav-text">
+                  <b>{f.title || f.client}</b>
+                  <small>{[f.title ? f.client : '', formatCZK(f.amount)].filter(Boolean).join(' · ')}</small>
+                </span>
+              </button>
+              <button
+                type="button"
+                className="biz-fav-remove"
+                onClick={() => removeFavorite(f)}
+                aria-label={favRemove === f.id ? 'Opravdu odebrat z oblíbených' : 'Odebrat z oblíbených'}
+              >
+                {favRemove === f.id ? 'Odebrat?' : '×'}
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
 
       {!editing && (kind === 'job' || kind === 'expense') && (
         <>
@@ -277,6 +333,16 @@ export function BusinessSheet(p: Props) {
               <label><span>Splatnost</span><input type="date" className="biz-input" value={due} onChange={(e) => setDue(e.target.value)} /></label>
             </div>
             {due && status !== 'paid' && <p className="biz-hint">Ve splatnosti ti v úkolech připomenu, ať zkontroluješ platbu.</p>}
+            <button
+              type="button"
+              className={`biz-fav-toggle${favOn ? ' on' : ''}`}
+              onClick={() => setFavOn((v) => !v)}
+              aria-pressed={favOn}
+            >
+              <span key={String(favOn)} className="biz-fav-toggle-star">{favOn ? '★' : '☆'}</span>
+              {favOn ? (matchFav ? 'V oblíbených' : 'Uložit do oblíbených') : 'Přidat do oblíbených'}
+              <small>pro opakované zakázky</small>
+            </button>
             <label><span>Poznámka</span><GrowingNote value={note} onChange={setNote} placeholder="Číslo faktury, kontakt…" /></label>
           </>
         )}

@@ -824,3 +824,90 @@ body,
 }
 .biz-invoice-msg.done { color: var(--accent); }
 .biz-invoice-msg.error { color: var(--danger); }
+
+/* ─── Oblíbené (opakované) zakázky ─────────────────────────────────────── */
+.biz-favs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 0 -20px 12px;
+  padding: 2px 20px 4px;
+  scrollbar-width: none;
+  flex: none;
+}
+.biz-favs::-webkit-scrollbar { display: none; }
+
+.biz-fav {
+  display: inline-flex;
+  align-items: stretch;
+  flex: none;
+  max-width: 240px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px transparent;
+  transition: box-shadow var(--dur) var(--ease-out), background var(--dur) var(--ease-out);
+  animation: bizRowIn 240ms var(--ease-out) both;
+}
+.biz-fav.active { box-shadow: inset 0 0 0 2px var(--accent); background: var(--accent-dim); }
+.biz-fav.confirm { box-shadow: inset 0 0 0 1px var(--danger); }
+
+.biz-fav-use {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 4px 8px 12px;
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.biz-fav-use:active { transform: scale(0.97); }
+.biz-fav-star { color: var(--accent); font-size: 15px; }
+.biz-fav-text { display: flex; flex-direction: column; min-width: 0; }
+.biz-fav-text b, .biz-fav-text small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.biz-fav-text b { font-size: 14px; font-weight: 600; }
+.biz-fav-text small { font-size: 12px; color: var(--text-muted); }
+
+.biz-fav-remove {
+  flex: none;
+  min-width: 34px;
+  padding: 0 10px;
+  border: none;
+  background: none;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+.biz-fav.confirm .biz-fav-remove { color: var(--danger); font-size: 12px; font-weight: 600; }
+
+.biz-fav-toggle {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px 0 12px;
+  border: none;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
+}
+.biz-fav-toggle small { font-size: 12px; font-weight: 400; color: var(--text-dim); }
+.biz-fav-toggle.on { background: var(--accent-dim); color: var(--accent); }
+.biz-fav-toggle.on small { color: var(--accent); opacity: 0.7; }
+.biz-fav-toggle-star { font-size: 17px; display: inline-block; animation: favPop 320ms var(--ease-out); }
+.biz-fav-toggle:active { transform: scale(0.97); }
+@keyframes favPop {
+  0% { transform: scale(0.6) rotate(-20deg); }
+  60% { transform: scale(1.25) rotate(8deg); }
+  100% { transform: none; }
+}

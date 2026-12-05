@@ -6,6 +6,8 @@ import { formatMinutes } from '../lib/parseCs'
 
 interface Props {
   tasks: Task[]
+  /** klepnutí na splněné → historie hotových úkolů */
+  onOpenHistory?: () => void
 }
 
 /** „90“ → { value: '1:30', unit: 'h' } — krátký tvar, aby se vešel do jedné řady */
@@ -17,25 +19,25 @@ function shortMinutes(total: number): { value: string; unit: string } {
 }
 
 /** Přehled na domovské obrazovce: splněné úkoly a zbývající čas na úkoly s dnešním termínem — v jedné řadě. */
-export function Stats({ tasks }: Props) {
+export function Stats({ tasks, onOpenHistory }: Props) {
   const s = useMemo(() => computeStats(tasks), [tasks])
   const remaining = shortMinutes(s.remainingMinutes)
 
   return (
     <section className="stats" aria-label="Statistiky">
       <div className="stats-row">
-        <div className="stat">
+        <button type="button" className="stat stat-link" onClick={onOpenHistory} aria-label="splněno dnes – otevřít historii">
           <strong key={s.doneToday} className="bump">{s.doneToday}</strong>
           <span>splněno dnes</span>
-        </div>
-        <div className="stat">
+        </button>
+        <button type="button" className="stat stat-link" onClick={onOpenHistory} aria-label="za 7 dní – otevřít historii">
           <strong key={s.doneWeek} className="bump">{s.doneWeek}</strong>
           <span>za 7 dní</span>
-        </div>
-        <div className="stat">
+        </button>
+        <button type="button" className="stat stat-link" onClick={onOpenHistory} aria-label="za 30 dní – otevřít historii">
           <strong key={s.doneMonth} className="bump">{s.doneMonth}</strong>
           <span>za 30 dní</span>
-        </div>
+        </button>
         <div className="stat stat-remaining">
           <strong key={s.remainingMinutes} className="bump">
             {remaining.value}

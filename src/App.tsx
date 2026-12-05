@@ -21,7 +21,9 @@ import {
 } from './lib/scheduler'
 import { useNotifications } from './hooks/useNotifications'
 import { PushBanner } from './components/PushBanner'
-import { IconCalendar, IconSettings, IconMoney, IconNotebook } from './components/Icons'
+import { IconCalendar, IconSettings, IconMoney, IconNotebook, IconHistory } from './components/Icons'
+import { TaskHistory } from './components/TaskHistory'
+import { TaskEditSheet } from './components/TaskEditSheet'
 import { useBusiness } from './hooks/useBusiness'
 import { computeBusinessStats } from './lib/businessStats'
 import { BusinessMode } from './components/business/BusinessMode'
@@ -51,6 +53,8 @@ export default function App() {
   const [addOpen, setAddOpen]         = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [calendarMode, setCalendarMode] = useState(false)
+  const [historyOpen, setHistoryOpen] = useState(false)
+  const [editId, setEditId] = useState<string | null>(null)
   const [settings, setSettings]       = useState<AppSettings>(DEFAULT_SETTINGS)
   const [toasts, setToasts]           = useState<{ id: number; msg: string }[]>([])
   const [mode, setMode]               = useState<AppMode>(() => (localStorage.getItem(MODE_KEY) as AppMode) || 'tasks')
@@ -169,6 +173,16 @@ export default function App() {
   const handleSnooze = useCallback(
     async (id: string) => { await snoozeTask(id); resetNotifiedStatus(id); toast(TOAST.snoozed) },
     [snoozeTask, toast]
+  )
+
+  // Vrátit hotový úkol mezi nesplněné (z historie). Opakovaný úkol už má další výskyt,
+  // takže vrácený kus už neopakujeme.
+  const handleRestore = useCallback(
+    async (t: Task) => {
+      await patchTask(t.id, { done: false, completedAt: null, ...(t.recurring ? { recurring: null } : {}) })
+      toast('Vráceno mezi úkoly')
+    },
+    [patchTask, toast]
   )
 
   const handlePatchNote = useCallback(
@@ -293,6 +307,14 @@ export default function App() {
               <span key={mode} className="mode-btn-icon">{business ? <IconNotebook /> : <IconMoney />}</span>
             </button>
             {!business && <button
+              className={`icon-btn${historyOpen ? ' active' : ''}`}
+              onClick={() => setHistoryOpen(true)}
+              aria-label="Historie hotových úkolů"
+              title="Historie"
+            >
+              <IconHistory />
+            </button>}
+            {!business && <button
               className={`icon-btn${calendarMode ? ' active' : ''}`}
               onClick={() => setCalendarMode((m) => !m)}
               aria-label="Kalendář"
@@ -321,7 +343,7 @@ export default function App() {
           />
         ) : (<>
         {/* Statistiky */}
-        {!calendarMode && <Stats tasks={allTasks} />}
+        {!calendarMode && <Stats tasks={allTasks} onOpenHistory={() => setHistoryOpen(true)} />}
 
         {/* Výzva k zapnutí připomínek */}
         {hasReminderTasks && !calendarMode && <PushBanner push={push} />}
@@ -368,6 +390,7 @@ export default function App() {
               onSnooze={handleSnooze}
               onPatchNote={handlePatchNote}
               onPatch={patchTask}
+              onEdit={(t) => setEditId(t.id)}
             />
             </div>
           </>
@@ -397,6 +420,22 @@ export default function App() {
         className={`sheet-backdrop${addOpen ? ' open' : ''}`}
         onClick={() => setAddOpen(false)}
         aria-hidden="true"
+      />
+
+      {/* Historie hotových úkolů + úprava úkolu (i hotového) */}
+      <TaskHistory
+        open={historyOpen}
+        tasks={allTasks}
+        onClose={() => setHistoryOpen(false)}
+        onEdit={(t) => setEditId(t.id)}
+        onRestore={handleRestore}
+      />
+      <TaskEditSheet
+        task={allTasks.find((t) => t.id === editId) ?? null}
+        activeLists={activeLists}
+        onClose={() => setEditId(null)}
+        onSave={(id, patch) => { patchTask(id, patch); toast('Uloženo') }}
+        onDelete={(id) => { handleDelete(id) }}
       />
 
       {/* Add task panel */}

@@ -14,6 +14,7 @@ interface Props {
   onSnooze: (id: string) => void
   onPatchNote: (id: string, note: string) => void
   onPatch?: (id: string, patch: Partial<Task>) => void
+  onEdit?: (task: Task) => void
   onDoubleClick?: () => void
   /** Kolik úkolů nemá termín – prázdné „Dnes“ na ně upozorní */
   undatedCount?: number
@@ -27,7 +28,7 @@ const EMPTY_LABELS: Record<FilterView, string> = {
   overdue: 'Nic po termínu, skvělé'
 }
 
-export function TaskList({ tasks, filter, loading, showList, onToggleDone, onDelete, onStar, onSnooze, onPatchNote, onPatch, onDoubleClick, undatedCount = 0, onShowAll }: Props) {
+export function TaskList({ tasks, filter, loading, showList, onToggleDone, onDelete, onStar, onSnooze, onPatchNote, onPatch, onEdit, onDoubleClick, undatedCount = 0, onShowAll }: Props) {
   if (loading) {
     return (
       <div className="task-list-empty">
@@ -74,6 +75,7 @@ export function TaskList({ tasks, filter, loading, showList, onToggleDone, onDel
             onSnooze={onSnooze}
             onPatchNote={onPatchNote}
             onPatch={onPatch}
+            onEdit={onEdit}
             index={idx++}
           />
         ))}

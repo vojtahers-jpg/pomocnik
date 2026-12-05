@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import type { Job, Expense, Goal, GoalDeposit } from '../types'
+import type { Job, Expense, Goal, GoalDeposit, JobFavorite } from '../types'
 import { subscribeBiz, createBiz, updateBiz, deleteBiz } from '../lib/businessStore'
 import { errorMessage } from '../lib/cs'
 
@@ -12,6 +12,7 @@ export function useBusiness(uid: string | null, onError?: (msg: string) => void)
   const [jobs, setJobs] = useState<Job[]>([])
   const [expenses, setExpenses] = useState<Expense[]>([])
   const [goals, setGoals] = useState<Goal[]>([])
+  const [favorites, setFavorites] = useState<JobFavorite[]>([])
 
   useEffect(() => {
     if (!uid) return
@@ -19,7 +20,8 @@ export function useBusiness(uid: string | null, onError?: (msg: string) => void)
     const u1 = subscribeBiz<Job>(uid, 'jobs', (x) => setJobs([...x].sort(byDateDesc)), fail)
     const u2 = subscribeBiz<Expense>(uid, 'expenses', (x) => setExpenses([...x].sort(byDateDesc)), fail)
     const u3 = subscribeBiz<Goal>(uid, 'goals', (x) => setGoals([...x].sort((a, b) => a.createdAt - b.createdAt)), fail)
-    return () => { u1(); u2(); u3() }
+    const u4 = subscribeBiz<JobFavorite>(uid, 'favorites', (x) => setFavorites([...x].sort((a, b) => a.createdAt - b.createdAt)), fail)
+    return () => { u1(); u2(); u3(); u4() }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [uid])
 
@@ -46,6 +48,9 @@ export function useBusiness(uid: string | null, onError?: (msg: string) => void)
   const patchGoal = useCallback((id: string, p: Partial<Goal>) => guard(() => updateBiz<Goal>(uid!, 'goals', id, p)), [uid, guard])
   const removeGoal = useCallback((id: string) => guard(() => deleteBiz(uid!, 'goals', id)), [uid, guard])
 
+  const addFavorite = useCallback((f: NewDoc<JobFavorite>) => guard(() => createBiz<JobFavorite>(uid!, 'favorites', f)), [uid, guard])
+  const removeFavorite = useCallback((id: string) => guard(() => deleteBiz(uid!, 'favorites', id)), [uid, guard])
+
   const addDeposit = useCallback(
     (goalId: string, amount: number, note?: string) => {
       const goal = goals.find((g) => g.id === goalId)
@@ -66,7 +71,8 @@ export function useBusiness(uid: string | null, onError?: (msg: string) => void)
   )
 
   return {
-    jobs, expenses, goals,
+    jobs, expenses, goals, favorites,
+    addFavorite, removeFavorite,
     addJob, patchJob, removeJob,
     addExpense, patchExpense, removeExpense,
     addGoal, patchGoal, removeGoal, addDeposit, removeDeposit,

@@ -208,6 +208,9 @@ export function BusinessMode({ biz, stats, settings, tasks, reminderListId, toas
         onClose={closeSheet}
         onSaveJob={saveJob}
         onDeleteJob={deleteJob}
+        favorites={biz.favorites}
+        onSaveFavorite={(f) => { biz.addFavorite(f); toast('Uloženo do oblíbených') }}
+        onDeleteFavorite={(f) => { biz.removeFavorite(f.id); toast('Odebráno z oblíbených') }}
         onSaveExpense={(d, prev) => {
           if (prev) { biz.patchExpense(prev.id, d); toast('Uloženo') }
           else { biz.addExpense(d); toast('Výdaj přidán') }
