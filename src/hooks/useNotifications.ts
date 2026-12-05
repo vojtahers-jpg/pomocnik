@@ -82,11 +82,13 @@ export function useNotifications(uid: string | null) {
     void obtainToken()
   }, [support, obtainToken])
 
-  const requestPermission = useCallback(async () => {
-    if (typeof Notification === 'undefined') return
+  /** Volat jen z klepnutí. Pokud už bylo zakázáno, prohlížeč dialog neukáže a vrátí rovnou 'denied'. */
+  const requestPermission = useCallback(async (): Promise<NotificationPermission> => {
+    if (typeof Notification === 'undefined') return 'denied'
     const result = await Notification.requestPermission()
     setPermission(result)
     if (result === 'granted') await obtainToken()
+    return result
   }, [obtainToken])
 
   return {
