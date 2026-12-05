@@ -1,245 +1,176 @@
-<p align="center">
-  <img src="docs/images/banner.svg" alt="folio. — task management PWA" width="100%"/>
-</p>
+# Folio – osobní úkoly (česky)
 
-<p align="center">
-  <a href="https://munimx.github.io/Folio/"><strong>→ Live App</strong></a>
-  &nbsp;·&nbsp;
-  <a href="#quick-start">Setup</a>
-  &nbsp;·&nbsp;
-  <a href="#architecture">Architecture</a>
-  &nbsp;·&nbsp;
-  <a href="#features">Features</a>
-</p>
+Osobní PWA pro správu úkolů, celá v češtině. Funguje offline, synchronizuje se přes Firebase
+a připomínky posílá jako push notifikace i při zavřené aplikaci (i na iPhonu z ikony na ploše).
 
-<p align="center">
-  <img src="https://img.shields.io/badge/PWA-installable-d4a853?style=flat-square&logo=pwa&logoColor=black" alt="PWA"/>
-  <img src="https://img.shields.io/badge/offline--first-✓-d4a853?style=flat-square" alt="Offline"/>
-  <img src="https://img.shields.io/badge/hosting-free-d4a853?style=flat-square" alt="Free hosting"/>
-  <img src="https://img.shields.io/badge/React-TypeScript-d4a853?style=flat-square&logo=react&logoColor=black" alt="React TypeScript"/>
-  <img src="https://img.shields.io/badge/Firebase-Firestore-d4a853?style=flat-square&logo=firebase&logoColor=black" alt="Firebase"/>
-  <img src="https://img.shields.io/badge/Postgres-optional-d4a853?style=flat-square&logo=postgresql&logoColor=black" alt="Optional Postgres"/>
-</p>
+Vychází z projektu [munimx/Folio](https://github.com/munimx/Folio) (licence MIT).
 
----
+## Co umí
 
-## Screenshots
+- **Zadávání přirozenou řečí** – napiš třeba
+  `zavolat zubaři ve čtvrtek v 9 a připomenout 15 minut předem na 20 minut`
+  a appka rozpozná termín, připomínku i odhad trvání. Rozumí:
+  - dnům: *dnes, zítra, pozítří, v pondělí … v neděli, příští středu, za tři dny, za týden, 24. 12., 15. ledna*
+  - časům: *v 9, v 9 ráno, ve 3 odpoledne, v 6 večer, v 18:30, v 9.30, v půl 3, v poledne, 17h, za 2 hodiny*
+    (hodina 1–5 bez upřesnění = odpoledne, „v 3“ → 15:00)
+  - připomínkám: *připomenout / připomeň mi 15 minut / hodinu / den předem, 30 min předem*
+  - odhadu trvání: *na 30 minut, na hodinu, zabere půl hodiny*
+  - funguje i bez diakritiky (*ve ctvrtek*)
+- **Odhad doby trvání** u každého úkolu (rychlé volby 15/30/60/90 min nebo vlastní číslo)
+- **Statistiky na úvodní obrazovce** – splněno dnes / za 7 dní / za 30 dní a kolik minut zbývá
+  na dnešní (a zpožděné) úkoly podle odhadu
+- **Připomínky** přes push notifikace (Firebase Cloud Messaging + Cloudflare Worker)
+- Seznamy (Osobní, Práce, Pochůzky + vlastní), hvězdičky, opakování, poznámky, kalendář,
+  gesta (přejetí doprava = hotovo, doleva = smazat)
+- **Ovládání palcem** – na telefonu jsou seznamy a filtry dole, všechny ovládací prvky mají aspoň 44 px
 
-<p align="center">
-  <img src="docs/images/screenshot-main.svg" width="200" alt="Task list view"/>
-  &nbsp;&nbsp;&nbsp;
-  <img src="docs/images/screenshot-addtask.svg" width="200" alt="Add task with NL parsing"/>
-</p>
-
-<p align="center">
-  <sub>Dark theme · Natural language date parsing · Swipe gestures · Push notifications</sub>
-</p>
-
----
-
-## What It Is
-
-**folio.** is a speed-first, offline-capable personal task manager built as a PWA. No account required, installs on any home screen, works without internet, syncs across devices when online.
-
-> *The default view should look almost empty. Power lives one tap beneath the surface.*
-
-The core interaction: open the app, type `"Call dentist thursday 9am remind 15min before"` — folio parses the date, sets the reminder, and gets out of your way in under 3 seconds.
-
----
-
-## Features
-
-| | Feature | Detail |
-|---|---|---|
-| ⚡ | **Natural language input** | `"Buy groceries tomorrow 6pm"` → parsed automatically via chrono-node |
-| 👆 | **Swipe gestures** | Right to complete · Left to delete · Hold to snooze |
-| 📋 | **Multiple lists** | Personal · Work · Errands — switchable from tab bar |
-| 🔍 | **Smart views** | Today · Upcoming · Overdue filters |
-| 🔔 | **Push notifications** | Works when app is closed (Cloudflare Worker + FCM v1 API) |
-| 📝 | **Rich notes** | Per-task notes with headings, bullets, checklists |
-| 🔄 | **Recurring tasks** | Daily / weekly auto-creates next occurrence on completion |
-| 📅 | **Custom reminders** | Set reminder at specific date & time per task |
-| 📴 | **Offline-first** | Full functionality without internet; syncs on reconnect |
-| 🔁 | **Firestore sync** | Real-time cross-device sync via Firebase |
-| 🔓 | **No account required** | Anonymous auth by default; optional Google sign-in |
-| 🌗 | **Dark / Light mode** | Follows system preference or manual toggle |
-| 📲 | **PWA installable** | Add to home screen on Android & iOS |
-| ⭐ | **Starred tasks** | Priority flag, always visible |
-| ↩️ | **Double-tap to add** | Anywhere on the screen opens the add panel |
-
----
-
-## Architecture
+## Jak to funguje
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│  React + TypeScript + Vite PWA                               │
-│    Mobile-first installable app                              │
-│    Desktop-compatible web layout                             │
-│    Service Worker: Workbox precache + FCM background push    │
-└──────────────────────┬──────────────────────────────────────┘
-                       │
-          ┌────────────┴────────────┐
-          │                         │
-   ┌──────▼──────┐         ┌────────▼────────┐
-   │  Static PWA │         │  Server mode    │
-   │  GitHub     │         │  Express + pg   │
-   │  Pages      │         │  DATABASE_URL   │
-   │  Firebase   │         │  Postgres tasks │
-   └──────┬──────┘         └────────┬────────┘
-          │                         │
-   ┌──────▼──────┐         ┌────────▼────────┐
-   │  Firestore  │         │  Liftoff canvas │
-   │  + FCM      │         │  DB injection   │
-   └─────────────┘         └─────────────────┘
+GitHub Pages (PWA)  ──►  Firestore (úkoly, nastavení)
+        │
+        └── naplánuje připomínku ──►  Cloudflare Worker (KV + cron každé 2 min)
+                                              │
+                                              └──►  FCM  ──►  push na telefon
 ```
+
+Appka připomínku plánuje dvakrát: lokálně (když je otevřená) a na Cloudflare Worker,
+který ji doručí i při zavřené appce. Na iPhonu je Worker jediná spolehlivá cesta,
+protože iOS appku na pozadí uspí.
+
+---
+
+## Nastavení krok za krokem
+
+Budeš potřebovat účty: **Google (Firebase)**, **Cloudflare** (zdarma) a **GitHub**.
+
+### 1. Firebase projekt
+
+1. Otevři <https://console.firebase.google.com> → **Přidat projekt** (Google Analytics nepotřebuješ).
+2. **Build → Authentication → Začít** → v záložce *Sign-in method* zapni **Anonymous**
+   (volitelně i **Google**, pokud chceš synchronizaci mezi zařízeními).
+3. **Authentication → Settings → Authorized domains** → přidej `TVUJ-UCET.github.io`.
+4. **Build → Firestore Database → Vytvořit databázi** → režim *production*, region např. `eur3 (europe-west)`.
+5. Nahraj bezpečnostní pravidla (každý uživatel vidí jen svoje úkoly). V kořeni projektu:
+   ```bash
+   npx firebase-tools login
+   npx firebase-tools use --add      # vyber svůj projekt
+   npx firebase-tools deploy --only firestore:rules,firestore:indexes
+   ```
+   (Nebo obsah souboru `firestore.rules` vlož ručně do *Firestore → Pravidla*.)
+6. **Nastavení projektu (ozubené kolo) → Obecné → Vaše aplikace → Web (`</>`)** → zaregistruj appku.
+   Zobrazí se `firebaseConfig` – hodnoty budeš potřebovat v kroku 4.
+
+### 2. VAPID klíč (Web Push)
+
+**Nastavení projektu → Cloud Messaging → Web Push certificates → Generate key pair.**
+Zkopíruj *Key pair* – to je `VITE_FIREBASE_VAPID_KEY`.
+
+Ve stejné záložce ověř, že je **Firebase Cloud Messaging API (V1)** povolené (u nových projektů je).
+
+### 3. Cloudflare Worker (připomínky při zavřené appce)
+
+1. Ve Firebase: **Nastavení projektu → Účty služeb → Vygenerovat nový soukromý klíč** (stáhne se JSON).
+2. V terminálu:
+   ```bash
+   cd workers/notifier
+   npm install
+   npx wrangler login
+   npx wrangler kv namespace create FOLIO_KV
+   ```
+3. Vypsané `id` vlož do `workers/notifier/wrangler.toml` místo `SEM_VLOZ_ID_KV_NAMESPACE`
+   a v témže souboru nastav `APP_URL = "https://TVUJ-UCET.github.io/Folio/"`.
+4. Nastav tajné hodnoty (každý příkaz se zeptá na hodnotu):
+   ```bash
+   openssl rand -hex 24                         # vygeneruje náhodný API klíč, zkopíruj si ho
+   npx wrangler secret put API_KEY              # vlož vygenerovaný klíč
+   npx wrangler secret put FIREBASE_PROJECT_ID  # project_id z JSON
+   npx wrangler secret put FIREBASE_CLIENT_EMAIL # client_email z JSON
+   npx wrangler secret put FIREBASE_PRIVATE_KEY  # private_key z JSON (celý, včetně BEGIN/END)
+   npx wrangler deploy
+   ```
+5. `wrangler deploy` vypíše adresu (`https://folio-notifier.<něco>.workers.dev`) – to je `VITE_WORKER_URL`.
+
+> API klíč Workeru je vidět ve zdrojovém kódu appky. Pro osobní použití to stačí –
+> Worker přijímá požadavky jen z adresy tvé appky a umí jen naplánovat/zrušit připomínku.
+
+### 4. GitHub Pages
+
+1. Vytvoř na GitHubu repozitář **`Folio`** a nahraj do něj tento projekt (větev `main`).
+   Pokud repozitář pojmenuješ jinak, adresa i `APP_URL` se změní na `…github.io/JINY-NAZEV/`.
+2. **Settings → Pages → Source: GitHub Actions.**
+3. **Settings → Secrets and variables → Actions → New repository secret** – přidej:
+
+   | Secret | Odkud |
+   |---|---|
+   | `VITE_FIREBASE_API_KEY` | firebaseConfig → `apiKey` |
+   | `VITE_FIREBASE_AUTH_DOMAIN` | firebaseConfig → `authDomain` |
+   | `VITE_FIREBASE_PROJECT_ID` | firebaseConfig → `projectId` |
+   | `VITE_FIREBASE_STORAGE_BUCKET` | firebaseConfig → `storageBucket` |
+   | `VITE_FIREBASE_MESSAGING_SENDER_ID` | firebaseConfig → `messagingSenderId` |
+   | `VITE_FIREBASE_APP_ID` | firebaseConfig → `appId` |
+   | `VITE_FIREBASE_VAPID_KEY` | krok 2 |
+   | `VITE_WORKER_URL` | krok 3.5 |
+   | `VITE_WORKER_API_KEY` | API klíč z kroku 3.4 |
+
+4. **Actions → Nasazení na GitHub Pages → Run workflow** (nebo stačí push do `main`).
+   Appka poběží na `https://TVUJ-UCET.github.io/Folio/`.
+
+### 5. Přidání na plochu iPhonu
+
+Push notifikace na iPhonu vyžadují **iOS 16.4 nebo novější** a appku **otevřenou z ikony na ploše**
+(v Safari samotném notifikace nefungují).
+
+1. Otevři v **Safari** adresu `https://TVUJ-UCET.github.io/Folio/`.
+2. Klepni na **Sdílet** (čtvereček se šipkou) → **Přidat na plochu** → **Přidat**.
+3. Zavři Safari a otevři **Folio z ikony na ploše**.
+4. Klepni na **Zapnout připomínky** (pruh nad seznamem, nebo *Nastavení → Připomínky → Zapnout*)
+   a v systémovém dotazu zvol **Povolit**.
+5. Ověř, že vše funguje: *Nastavení → Připomínky → Zkušební připomínka za 2 minuty*,
+   pak appku **zavři** (přejeď ji v přepínači aplikací pryč). Do 2–4 minut by měla přijít notifikace.
+
+Řádek *Doručení při zavřené appce* v Nastavení musí ukazovat **připraveno**. Pokud ukazuje
+*chybí Worker*, chybí `VITE_WORKER_URL` / `VITE_WORKER_API_KEY` v secrets.
+
+**Omezení:** připomínka může přijít až o ~2 minuty později (cron Workeru běží každé 2 minuty
+kvůli bezplatnému limitu Cloudflare KV). V režimu *Soustředění* může iOS notifikace ztlumit.
+Když appku z plochy smažeš, oprávnění zmizí a musíš ho po novém přidání povolit znovu.
+
+---
+
+## Vývoj
+
+```bash
+npm install
+cp .env.example .env.local   # doplň hodnoty z Firebase
+npm run dev                  # → http://localhost:5173/Folio/
+npm test                     # testy parseru a statistik
+npm run build
+```
+
+Bez vyplněného `.env.local` se appka spustí, ale úkoly se nikam neuloží.
+
+### Struktura
 
 ```
 src/
 ├── components/
-│   ├── TaskItem.tsx        Swipeable task row with gesture detection
-│   ├── TaskList.tsx        Grouped/sectioned task list
-│   ├── AddTask.tsx         Bottom-sheet input with NL date parsing
-│   ├── ListSwitcher.tsx    Tab bar (Personal/Work/Errands/Today)
-│   ├── FilterBar.tsx       All/Today/Upcoming/Overdue filters
-│   ├── NoteEditor.tsx      Rich notes editor (headings, bullets, checklists)
-│   ├── DateTimePicker.tsx  Custom date & time picker
-│   └── Settings.tsx        Settings drawer
+│   ├── AddTask.tsx         Panel pro přidání úkolu (zadávání přirozenou řečí)
+│   ├── DurationPicker.tsx  Volba odhadu trvání
+│   ├── Stats.tsx           Statistiky na úvodní obrazovce
+│   ├── PushBanner.tsx      Výzva k zapnutí připomínek / návod pro iPhone
+│   ├── TaskItem.tsx, TaskList.tsx, ListSwitcher.tsx, FilterBar.tsx,
+│   ├── CalendarView.tsx, DateTimePicker.tsx, NoteEditor.tsx, Settings.tsx
 ├── hooks/
-│   ├── useAuth.ts          Firebase Auth (anonymous + Google sign-in)
-│   └── useTasks.ts         Postgres API or Firestore CRUD + optimistic updates
+│   ├── useAuth.ts          Firebase Auth (anonymně + Google)
+│   ├── useTasks.ts         Úkoly ve Firestore
+│   └── useNotifications.ts Oprávnění k notifikacím, FCM token, detekce iOS
 ├── lib/
-│   ├── firebase.ts         Firebase init with persistent local cache
-│   ├── firestore.ts        Firestore helpers
-│   ├── postgresApi.ts      Same-origin API client for server mode
-│   ├── parseDate.ts        chrono-node NL date parsing
-│   └── scheduler.ts        Dual-mode notification scheduler (local + Worker)
-├── types/index.ts          Shared TypeScript types
-├── sw.ts                   Service worker (Workbox + FCM push handler)
-└── App.tsx                 Root component
-server/
-└── index.js                Express static server + optional Postgres task API
-workers/
-└── notifier/               Cloudflare Worker — FCM v1 push when app is closed
-    └── src/index.ts        KV task store · cron every minute · REST endpoints
+│   ├── parseCs.ts          Český parser přirozeného jazyka (+ testy)
+│   ├── stats.ts            Výpočet statistik (+ testy)
+│   ├── cs.ts               Sdílené české texty, skloňování
+│   ├── scheduler.ts        Plánování připomínek (lokálně + Worker)
+│   └── firebase.ts, firestore.ts, markdown.tsx
+└── sw.ts                   Service worker (offline cache + push)
+workers/notifier/           Cloudflare Worker – odesílá push přes FCM v1
 ```
-
----
-
-## Quick Start
-
-### 1. Clone & Install
-
-```bash
-git clone https://github.com/munimx/Folio.git
-cd Folio
-npm install
-```
-
-### 2. Firebase Setup
-
-```bash
-# Install Firebase CLI
-npm install -g firebase-tools
-firebase login
-
-# Deploy Firestore rules & indexes
-firebase use folio-munimx   # or your project ID
-firebase deploy --only firestore:rules,firestore:indexes
-```
-
-Go to **Firebase Console → Project Settings → Your apps → Add web app** and copy your config.
-
-### 3. Environment Variables
-
-Create `.env` in the project root:
-
-```env
-VITE_FIREBASE_API_KEY=
-VITE_FIREBASE_AUTH_DOMAIN=
-VITE_FIREBASE_PROJECT_ID=
-VITE_FIREBASE_STORAGE_BUCKET=
-VITE_FIREBASE_MESSAGING_SENDER_ID=
-VITE_FIREBASE_APP_ID=
-VITE_FIREBASE_VAPID_KEY=
-VITE_WORKER_URL=https://your-worker.workers.dev
-VITE_WORKER_API_KEY=your-api-key
-```
-
-**VAPID key:** Firebase Console → Project Settings → Cloud Messaging → Web Push certificates → Generate key pair
-
-### 4. Run Locally
-
-```bash
-npm run dev
-# → http://localhost:5173/Folio/
-```
-
-### 5. Optional Postgres / Liftoff Mode
-
-Folio remains a mobile-first PWA, but it can also run as a desktop-friendly website with an Express API. If `DATABASE_URL` is present, the app stores tasks in Postgres. Without it, Folio falls back to Firebase/Firestore.
-
-```bash
-npm run build
-DATABASE_URL=postgres://user:password@localhost:5432/folio npm start
-# → http://localhost:3000/
-```
-
-The server exposes `GET /api/health`; it returns `storage: "postgres"` when the database connection is active.
-
-For a Liftoff canvas test, deploy the repo as a Docker-backed service, add a Postgres database node, connect it to the Folio service, and let Liftoff inject the DB connection. Folio reads the injected connection from `DATABASE_URL`.
-
-### 6. Deploy to GitHub Pages (Free)
-
-1. Push repo to GitHub
-2. **Settings → Secrets → Actions** — add all `VITE_FIREBASE_*` secrets
-3. **Settings → Pages** → Source: **GitHub Actions**
-4. Push to `main` — deploys automatically
-
-Live at: `https://yourusername.github.io/Folio/`
-
-### 7. Cloudflare Worker (Push notifications when app is closed)
-
-```bash
-cd workers/notifier
-npm install
-
-# Set secrets
-wrangler secret put API_KEY
-wrangler secret put FIREBASE_CLIENT_EMAIL
-wrangler secret put FIREBASE_PRIVATE_KEY
-wrangler secret put FIREBASE_PROJECT_ID
-
-# Deploy
-wrangler deploy
-```
-
----
-
-## Design
-
-**Obsidian Canvas** — Near-black `#0c0c0c` background, warm amber `#d4a853` accent, Georgia serif logotype, JetBrains Mono for data. The UI has one rule: *the default view should look almost empty*. The amber `+` button is the only colored element on a fresh screen.
-
-Every advanced feature — reminders, notes, recurrence, subtasks — is one tap away and invisible until needed.
-
----
-
-## Tech Stack
-
-| Layer | Tool | Cost |
-|---|---|---|
-| Hosting | GitHub Pages | Free |
-| Auth | Firebase Auth (anonymous + Google) | Free tier |
-| Database | Firestore (offline-persistent) or injected Postgres | Free tier / deployment-provided |
-| Push | Firebase Cloud Messaging v1 API | Free |
-| Background push | Cloudflare Worker + KV + cron | Free tier |
-| Build | Vite + vite-plugin-pwa | — |
-| Parsing | chrono-node (NL dates) | — |
-
-**Total hosting cost: $0**
-
----
-
-<p align="center">
-  <sub>Built with ♥ · MIT License</sub>
-</p>
