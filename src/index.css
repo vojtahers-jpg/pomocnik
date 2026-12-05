@@ -1,48 +1,103 @@
-/* ─── Obsidian Canvas ── Folio PWA Design System ──────────────────────── */
+/* ─── Folio · design podle vojtechhers.cz ─────────────────────────────────
+   Barvy, písmo, zaoblení a křivky animací převzaté z webu (web final/dist/web.css).
+   Světlý režim: systémové barvy iOS + akcent z webu.
+   ───────────────────────────────────────────────────────────────────────── */
 
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&display=swap');
-
-/* ─── Tokens ─────────────────────────────────────────────────────────────── */
+/* ─── Tokens (tmavý = výchozí, stejně jako web) ─────────────────────────── */
 :root {
-  --bg:         #080808;
-  --surface:    #111111;
-  --surface-2:  #161616;
-  --border:     #1f1f1f;
-  --border-2:   #2a2a2a;
-  --text:       #e4dfd6;
-  --text-muted: #555555;
-  --text-dim:   #333333;
-  --accent:     #c8962a;
-  --accent-dim: rgba(200, 150, 42, 0.12);
-  --accent-glow:rgba(200, 150, 42, 0.25);
-  --danger:     #7a2020;
-  --danger-dim: rgba(122, 32, 32, 0.12);
-  --success:    #2a7a4a;
-  --success-dim:rgba(42, 122, 74, 0.15);
+  color-scheme: dark;
 
-  --font-mono:  'JetBrains Mono', 'Fira Code', monospace;
-  --font-serif: 'Instrument Serif', Georgia, serif;
+  --bg:         #0E0E0F;
+  --bg-2:       #131315;
+  --surface:    #17171A;
+  --surface-2:  #1E1E23;
+  --border:     rgba(68, 68, 75, 0.45);  /* web --line2, jemně */
+  --border-2:   #34343B;                 /* web --line */
+  --text:       #F3EFE8;
+  --text-muted: #A9A7A0;
+  --text-dim:   rgba(169, 167, 160, 0.55);
+  --accent:     #FF6A2B;
+  --accent-hover:#FF8247;
+  --accent-ink: #0E0E0F;                 /* text na akcentu (jako tlačítka na webu) */
+  --accent-dim: rgba(255, 106, 43, 0.14);
+  --accent-glow:rgba(255, 106, 43, 0.35);
+  --danger:     #FF453A;                 /* iOS systemRed (dark) */
+  --danger-dim: rgba(255, 69, 58, 0.14);
+  --success:    #30D158;                 /* iOS systemGreen (dark) */
+  --success-dim:rgba(48, 209, 88, 0.15);
 
-  --radius-sm:  4px;
-  --radius-md:  8px;
-  --radius-lg:  14px;
+  --glass:      rgba(14, 14, 15, 0.72);  /* web .hdr: rgba(14,14,15,.86) */
+  --glass-border: rgba(255, 255, 255, 0.06);
+  --shadow-sm:  0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md:  0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-lg:  0 1.5rem 3rem rgba(0, 0, 0, 0.45);   /* web */
+
+  --font-sans:  system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-display: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  /* Původní monospace/serif proměnné vedou na systémové písmo */
+  --font-mono:  var(--font-sans);
+  --font-serif: var(--font-display);
+
+  --radius-sm:  10px;
+  --radius-md:  14px;
+  --radius-lg:  20px;                    /* web --r: 1.25rem */
+
+  --ease-out:   cubic-bezier(0.16, 1, 0.3, 1);   /* web --e-out */
+  --dur:        250ms;
 
   --safe-top:    env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-[data-theme="light"] {
-  --bg:         #f5f2ec;
-  --surface:    #eeebe3;
-  --surface-2:  #e8e4db;
-  --border:     #d6d2c8;
-  --border-2:   #c8c4b8;
-  --text:       #1a1a14;
-  --text-muted: #888880;
-  --text-dim:   #c0bcb0;
-  --accent:     #a07820;
-  --accent-dim: rgba(160, 120, 32, 0.1);
-  --accent-glow:rgba(160, 120, 32, 0.2);
+/* Světlý režim: podle systému, nebo ručně zvolený */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --bg:         #F2F2F7;               /* iOS systemGroupedBackground */
+    --bg-2:       #F2F2F7;
+    --surface:    #FFFFFF;
+    --surface-2:  #E5E5EA;               /* iOS systemGray5 */
+    --border:     rgba(60, 60, 67, 0.12);
+    --border-2:   rgba(60, 60, 67, 0.29);/* iOS separator */
+    --text:       #1C1C1E;
+    --text-muted: rgba(60, 60, 67, 0.6); /* iOS secondaryLabel */
+    --text-dim:   rgba(60, 60, 67, 0.3); /* iOS tertiaryLabel */
+    --accent-dim: rgba(255, 106, 43, 0.12);
+    --accent-glow:rgba(255, 106, 43, 0.28);
+    --danger:     #FF3B30;
+    --danger-dim: rgba(255, 59, 48, 0.1);
+    --success:    #34C759;
+    --success-dim:rgba(52, 199, 89, 0.12);
+    --glass:      rgba(242, 242, 247, 0.78);
+    --glass-border: rgba(60, 60, 67, 0.12);
+    --shadow-sm:  0 1px 2px rgba(0, 0, 0, 0.06);
+    --shadow-md:  0 6px 20px rgba(0, 0, 0, 0.08);
+    --shadow-lg:  0 20px 40px rgba(0, 0, 0, 0.14);
+  }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg:         #F2F2F7;
+  --bg-2:       #F2F2F7;
+  --surface:    #FFFFFF;
+  --surface-2:  #E5E5EA;
+  --border:     rgba(60, 60, 67, 0.12);
+  --border-2:   rgba(60, 60, 67, 0.29);
+  --text:       #1C1C1E;
+  --text-muted: rgba(60, 60, 67, 0.6);
+  --text-dim:   rgba(60, 60, 67, 0.3);
+  --accent-dim: rgba(255, 106, 43, 0.12);
+  --accent-glow:rgba(255, 106, 43, 0.28);
+  --danger:     #FF3B30;
+  --danger-dim: rgba(255, 59, 48, 0.1);
+  --success:    #34C759;
+  --success-dim:rgba(52, 199, 89, 0.12);
+  --glass:      rgba(242, 242, 247, 0.78);
+  --glass-border: rgba(60, 60, 67, 0.12);
+  --shadow-sm:  0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-md:  0 6px 20px rgba(0, 0, 0, 0.08);
+  --shadow-lg:  0 20px 40px rgba(0, 0, 0, 0.14);
 }
 
 /* ─── Reset ──────────────────────────────────────────────────────────────── */
@@ -64,9 +119,11 @@ html {
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-mono);
-  font-weight: 300;
-  line-height: 1.6;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
   min-height: 100dvh;
   overflow-x: hidden;
   overscroll-behavior: none;
@@ -84,12 +141,13 @@ body {
 ::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 2px; }
 
 /* ─── Selection ──────────────────────────────────────────────────────────── */
-::selection { background: var(--accent-dim); color: var(--accent); }
+::selection { background: var(--accent); color: var(--accent-ink); }
 
 /* ─── Focus ──────────────────────────────────────────────────────────────── */
 :focus-visible {
-  outline: 1px solid var(--accent);
-  outline-offset: 2px;
+  outline: 3px solid var(--accent);   /* web: .1875rem */
+  outline-offset: 3px;
+  border-radius: 6px;
 }
 
 /* ─── Typography ─────────────────────────────────────────────────────────── */
@@ -2845,4 +2903,40 @@ body {
   .task-duration-edit {
     padding: 4px 16px 12px;
   }
+}
+
+/* ─── Segmentový přepínač (Apple styl) ──────────────────────────────────── */
+.segmented {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.segmented-btn {
+  min-height: 32px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease-out), color var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out);
+}
+
+.segmented-btn.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
+:root:not([data-theme="light"]) .segmented-btn.active {
+  background: #44444B; /* web --line2 */
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .segmented-btn.active { background: var(--surface); }
 }

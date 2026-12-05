@@ -74,9 +74,9 @@ export async function deleteTask(uid: string, taskId: string): Promise<void> {
 function readLocalSettings(): AppSettings {
   try {
     const parsed = JSON.parse(localStorage.getItem(LOCAL_SETTINGS_KEY) || '{}')
-    return { theme: 'dark', reminderLeadTime: 15, ...parsed }
+    return { theme: 'system', reminderLeadTime: 15, ...parsed }
   } catch {
-    return { theme: 'dark', reminderLeadTime: 15 }
+    return { theme: 'system', reminderLeadTime: 15 }
   }
 }
 

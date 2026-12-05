@@ -40,7 +40,7 @@ export interface AppUser {
 
 
 export interface AppSettings {
-  theme: 'dark' | 'light'
+  theme: 'system' | 'dark' | 'light'
   reminderLeadTime: number
   fcmToken?: string
   activeLists?: string[] // ordered list IDs shown in ListSwitcher (excludes 'today')

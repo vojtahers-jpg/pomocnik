@@ -15,11 +15,11 @@ interface Props {
   settings: AppSettings
   onSignInWithGoogle: () => void
   onSignOut: () => void
-  onThemeToggle: () => void
+  onThemeChange: (theme: AppSettings['theme']) => void
   push: ReturnType<typeof useNotifications>
 }
 
-export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, onSignOut, onThemeToggle, push }: Props) {
+export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, onSignOut, onThemeChange, push }: Props) {
   const [testState, setTestState] = useState<'idle' | 'sending' | 'sent'>('idle')
   const sendTest = () => {
     setTestState('sending')
@@ -136,12 +136,20 @@ export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, 
         <div className="settings-section">
           <div className="settings-label">Vzhled</div>
           <div className="settings-row">
-            <span className="settings-row-label">Tmavý režim</span>
-            <button
-              className={`toggle${settings.theme === 'dark' ? ' on' : ''}`}
-              onClick={onThemeToggle}
-              aria-label="Přepnout tmavý režim"
-            />
+            <span className="settings-row-label">Motiv</span>
+            <div className="segmented" role="radiogroup" aria-label="Motiv">
+              {([['system', 'Systém'], ['light', 'Světlý'], ['dark', 'Tmavý']] as const).map(([value, label]) => (
+                <button
+                  key={value}
+                  role="radio"
+                  aria-checked={(settings.theme ?? 'system') === value}
+                  className={`segmented-btn${(settings.theme ?? 'system') === value ? ' active' : ''}`}
+                  onClick={() => onThemeChange(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 

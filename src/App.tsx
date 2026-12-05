@@ -21,7 +21,7 @@ import {
 import { useNotifications } from './hooks/useNotifications'
 import { PushBanner } from './components/PushBanner'
 
-const DEFAULT_SETTINGS: AppSettings = { theme: 'dark', reminderLeadTime: 15 }
+const DEFAULT_SETTINGS: AppSettings = { theme: 'system', reminderLeadTime: 15 }
 const DEFAULT_ACTIVE_LISTS = [...BUILTIN_LIST_IDS]
 
 function Toast({ message, onDone }: { message: string; onDone: () => void }) {
@@ -64,7 +64,10 @@ export default function App() {
 
   // Theme
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', settings.theme)
+    // 'system' = bez atributu → řídí se prefers-color-scheme (viz index.css)
+    const theme = settings.theme ?? 'system'
+    if (theme === 'system') document.documentElement.removeAttribute('data-theme')
+    else document.documentElement.setAttribute('data-theme', theme)
   }, [settings.theme])
 
   // ── Push notifikace (FCM token + Cloudflare Worker) ──────────────────────
@@ -178,8 +181,7 @@ export default function App() {
     }
   }, [addOpen, settingsOpen])
 
-  const handleThemeToggle = async () => {
-    const next = settings.theme === 'dark' ? 'light' : 'dark'
+  const handleThemeChange = async (next: AppSettings['theme']) => {
     setSettings((s) => ({ ...s, theme: next }))
     if (user) await saveSettings(user.uid, { theme: next })
   }
@@ -362,7 +364,7 @@ export default function App() {
         settings={settings}
         onSignInWithGoogle={signInWithGoogle}
         onSignOut={signOut}
-        onThemeToggle={handleThemeToggle}
+        onThemeChange={handleThemeChange}
         push={push}
       />
 
