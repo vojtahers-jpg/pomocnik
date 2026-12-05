@@ -2648,93 +2648,133 @@ body {
    ════════════════════════════════════════════════════════════════════════ */
 @media (max-width: 899px) {
   :root {
-    --bottom-tabs-h: 56px;
-    --bottom-filter-h: 48px;
+    --tabbar-h: 54px;
   }
 
-  /* Pořadí bloků: obsah nahoře, ovládání dole */
+  /* Pořadí bloků: obsah a seznamy nahoře, tab bar dole (fixní) */
   .app-header        { order: 0; }
   .stats             { order: 1; }
-  .push-banner       { order: 2; }
-  .overdue-banner    { order: 3; }
+  .list-switcher     { order: 2; }
+  .push-banner       { order: 3; }
+  .overdue-banner    { order: 4; }
   .task-list-scroll,
   .task-list-empty,
-  .calendar-view     { order: 4; flex: 1; min-height: 0; }
-  .filter-bar        { order: 5; }
-  .list-switcher     { order: 6; }
+  .calendar-view     { order: 5; flex: 1; min-height: 0; }
 
   .icon-btn {
     width: 44px;
     height: 44px;
   }
 
-  .auth-chip {
-    min-height: 44px;
-  }
-
-  /* Filtry: celá šířka, velké plochy, těsně nad seznamy */
-  .filter-bar {
-    padding: 0 8px;
-    border-bottom: none;
-    border-top: 1px solid var(--border);
-    background: var(--bg);
-  }
-
-  .filter-btn {
-    flex: 1;
-    min-height: var(--bottom-filter-h);
-    font-size: 13px;
-    padding: 0 4px;
-    color: var(--text-muted);
-  }
-
-  .filter-btn.active {
-    color: var(--text);
-  }
-
-  /* Seznamy: spodní lišta nad indikátorem domovské obrazovky */
+  /* Seznamy: posuvné pilulky pod statistikami */
   .list-switcher {
-    border-bottom: none;
-    border-top: 1px solid var(--border);
-    background: var(--surface);
-    padding-bottom: var(--safe-bottom);
+    border: none;
+    background: transparent;
   }
 
   .list-tabs-scroll {
-    padding: 6px 12px;
-    gap: 6px;
+    padding: 4px 16px 8px;
+    gap: 8px;
     align-items: center;
   }
 
   .list-tab {
-    min-height: 44px;
+    min-height: 36px;
     padding: 0 16px;
     font-size: 15px;
+    font-weight: 500;
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    border: none;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text-muted);
+    box-shadow: var(--shadow-sm);
+    position: relative;
   }
 
-  .list-tab.calendar-tab {
-    min-width: 56px;
+  /* větší dotyková plocha než vizuální pilulka */
+  .list-tab::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
+  }
+
+  .list-tab.active {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border: none;
+  }
+
+  .list-tab .count {
+    font-size: 13px;
+    opacity: 0.7;
+  }
+
+  /* Spodní tab bar se skleněným pozadím */
+  .filter-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 90;
+    display: flex;
+    padding: 4px 8px var(--safe-bottom);
+    min-height: calc(var(--tabbar-h) + var(--safe-bottom));
+    border: none;
+    border-top: 0.5px solid var(--glass-border);
+    background: var(--glass);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+  }
+
+  .filter-btn {
+    flex: 1;
+    min-height: var(--tabbar-h);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     justify-content: center;
+    gap: 2px;
+    padding: 4px 0;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    transition: color var(--dur) var(--ease-out), transform var(--dur) var(--ease-out);
   }
 
-  /* „+“ vpravo nad spodními lištami */
+  .filter-btn:active {
+    transform: scale(0.94);
+  }
+
+  .filter-btn.active {
+    color: var(--accent);
+  }
+
+  .filter-btn::after {
+    display: none; /* původní podtržení */
+  }
+
+  /* „+“ plovoucí nad tab barem */
   .add-task-fab {
-    width: 60px;
-    height: 60px;
-    font-size: 28px;
-    right: 16px;
-    bottom: calc(var(--safe-bottom) + var(--bottom-tabs-h) + var(--bottom-filter-h) + 16px);
+    width: 58px;
+    height: 58px;
+    font-size: 30px;
+    font-weight: 300;
+    right: 20px;
+    bottom: calc(var(--safe-bottom) + var(--tabbar-h) + 20px);
+    color: var(--accent-ink);
+    box-shadow: 0 8px 24px rgba(255, 106, 43, 0.35), var(--shadow-sm);
+    animation: none;
   }
 
   .toast-container {
-    bottom: calc(var(--safe-bottom) + var(--bottom-tabs-h) + var(--bottom-filter-h) + 88px);
+    bottom: calc(var(--safe-bottom) + var(--tabbar-h) + 92px);
   }
 
   .task-list-scroll {
-    padding-bottom: 96px; /* aby poslední úkol nebyl schovaný pod „+“ */
+    padding-bottom: calc(var(--safe-bottom) + var(--tabbar-h) + 96px); /* nic se neschová pod tab bar a „+“ */
   }
 
   .overdue-banner {
@@ -3099,4 +3139,52 @@ body {
 .loading-sub {
   font-size: 15px;
   color: var(--text-muted);
+}
+
+/* ─── Tab bar: ikony a odznak (sdílené pro mobil i desktop) ─────────────── */
+.filter-icon {
+  position: relative;
+  display: inline-flex;
+}
+
+.filter-badge {
+  position: absolute;
+  top: -4px;
+  right: -10px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+
+@media (min-width: 900px) {
+  .filter-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+/* Desktop: filtry nad seznamem (v DOM jsou až na konci kvůli mobilnímu tab baru) */
+@media (min-width: 900px) {
+  .app-header        { order: 0; }
+  .stats             { order: 1; }
+  .list-switcher     { order: 2; }
+  .push-banner       { order: 3; }
+  .overdue-banner    { order: 4; }
+  .filter-bar        { order: 5; }
+  .task-list-scroll,
+  .task-list-empty,
+  .calendar-view     { order: 6; }
 }

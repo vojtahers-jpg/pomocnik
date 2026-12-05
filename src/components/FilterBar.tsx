@@ -1,6 +1,7 @@
 import { useDrag } from '@use-gesture/react'
 import type { FilterView, Task } from '../types'
 import { isOverdue } from '../lib/parseCs'
+import { IconTray, IconToday, IconUpcoming, IconOverdue } from './Icons'
 
 interface Props {
   active: FilterView
@@ -10,7 +11,14 @@ interface Props {
 
 const FILTERS: FilterView[] = ['all', 'today', 'upcoming', 'overdue']
 const FILTER_LABELS: Record<FilterView, string> = { all: 'Vše', today: 'Dnes', upcoming: 'Brzy', overdue: 'Po termínu' }
+const FILTER_ICONS: Record<FilterView, () => JSX.Element> = {
+  all: () => <IconTray />,
+  today: () => <IconToday />,
+  upcoming: () => <IconUpcoming />,
+  overdue: () => <IconOverdue />,
+}
 
+/** Spodní tab bar (na telefonu), na desktopu segmenty nad seznamem. */
 export function FilterBar({ active, tasks, onChange }: Props) {
   const overdueCount = tasks.filter((t) => !t.done && t.dueDate && isOverdue(t.dueDate)).length
 
@@ -30,7 +38,7 @@ export function FilterBar({ active, tasks, onChange }: Props) {
   )
 
   return (
-    <div className="filter-bar" role="tablist" {...bind()}>
+    <nav className="filter-bar" role="tablist" aria-label="Zobrazení" {...bind()}>
       {FILTERS.map((id) => (
         <button
           key={id}
@@ -39,12 +47,15 @@ export function FilterBar({ active, tasks, onChange }: Props) {
           aria-selected={active === id}
           onClick={() => onChange(id)}
         >
-          {FILTER_LABELS[id]}
-          {id === 'overdue' && overdueCount > 0 && (
-            <span className="overdue-dot" title={`${overdueCount} po termínu`} />
-          )}
+          <span className="filter-icon">
+            {FILTER_ICONS[id]()}
+            {id === 'overdue' && overdueCount > 0 && (
+              <span className="filter-badge" aria-label={`${overdueCount} po termínu`}>{overdueCount}</span>
+            )}
+          </span>
+          <span className="filter-label">{FILTER_LABELS[id]}</span>
         </button>
       ))}
-    </div>
+    </nav>
   )
 }

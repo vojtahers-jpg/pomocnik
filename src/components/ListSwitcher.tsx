@@ -8,7 +8,7 @@ interface Props {
   activeLists: string[]
   onChange: (list: string) => void
   calendarMode: boolean
-  onCalendarToggle: () => void
+  onCalendarToggle: () => void // ikona kalendáře je teď v záhlaví
 }
 
 export function ListSwitcher({ active, tasks, activeLists, onChange, calendarMode, onCalendarToggle }: Props) {
@@ -44,20 +44,6 @@ export function ListSwitcher({ active, tasks, activeLists, onChange, calendarMod
         })}
       </div>
 
-      {/* Calendar toggle — pinned to the right, never scrolls away */}
-      <button
-        className={`list-tab calendar-tab${calendarMode ? ' active' : ''}`}
-        onClick={onCalendarToggle}
-        aria-label="Kalendář"
-        title="Kalendář"
-      >
-        <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
-          <rect x="1" y="2.5" width="12" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.2"/>
-          <path d="M4 1v3M10 1v3M1 6h12" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
-          <rect x="3.5" y="8" width="2" height="2" rx="0.5" fill="currentColor"/>
-          <rect x="6.5" y="8" width="2" height="2" rx="0.5" fill="currentColor"/>
-        </svg>
-      </button>
     </nav>
   )
 }

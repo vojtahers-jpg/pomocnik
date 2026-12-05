@@ -20,6 +20,7 @@ import {
 } from './lib/scheduler'
 import { useNotifications } from './hooks/useNotifications'
 import { PushBanner } from './components/PushBanner'
+import { IconCalendar, IconSettings } from './components/Icons'
 
 const DEFAULT_SETTINGS: AppSettings = { theme: 'system', reminderLeadTime: 15 }
 const DEFAULT_ACTIVE_LISTS = [...BUILTIN_LIST_IDS]
@@ -247,19 +248,19 @@ export default function App() {
           </h1>
           <div className="header-actions">
             <button
+              className={`icon-btn${calendarMode ? ' active' : ''}`}
+              onClick={() => setCalendarMode((m) => !m)}
+              aria-label="Kalendář"
+              aria-pressed={calendarMode}
+            >
+              <IconCalendar />
+            </button>
+            <button
               className={`icon-btn${settingsOpen ? ' active' : ''}`}
               onClick={() => setSettingsOpen(true)}
               aria-label="Nastavení"
             >
-              {/* Cog / settings icon */}
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <circle cx="8" cy="8" r="2.2" stroke="currentColor" strokeWidth="1.3"/>
-                <path d="M8 1.5V3M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.06 1.06M11.54 11.54l1.06 1.06M3.4 12.6l1.06-1.06M11.54 4.46l1.06-1.06" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/>
-                <path d="M6.2 1.9A6.5 6.5 0 0 1 9.8 1.9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
-                <path d="M6.2 14.1A6.5 6.5 0 0 0 9.8 14.1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
-                <path d="M1.9 6.2A6.5 6.5 0 0 0 1.9 9.8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
-                <path d="M14.1 6.2A6.5 6.5 0 0 1 14.1 9.8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
-              </svg>
+              <IconSettings />
             </button>
           </div>
         </header>
@@ -297,9 +298,6 @@ export default function App() {
           />
         ) : (
           <>
-            {/* Filter bar — swipe on it to change filter */}
-            <FilterBar active={filter} tasks={allTasks} onChange={setFilter} />
-
             {/* Task list — double-tap empty area opens AddTask */}
             <TaskList
               tasks={tasks}
@@ -315,6 +313,13 @@ export default function App() {
             />
           </>
         )}
+
+        {/* Tab bar (telefon dole, desktop nahoře) — vždy viditelný, z kalendáře vrací do seznamu */}
+        <FilterBar
+          active={filter}
+          tasks={allTasks}
+          onChange={(f) => { setCalendarMode(false); setFilter(f) }}
+        />
       </main>
 
       {/* FAB — hidden when panel open */}
