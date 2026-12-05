@@ -1,5 +1,6 @@
 import type { Task } from '../types'
 import { TODAY_LIST_ID } from '../types'
+import { listLabel } from '../lib/cs'
 
 interface Props {
   active: string
@@ -9,8 +10,6 @@ interface Props {
   calendarMode: boolean
   onCalendarToggle: () => void
 }
-
-function capitalize(s: string) { return s.charAt(0).toUpperCase() + s.slice(1) }
 
 export function ListSwitcher({ active, tasks, activeLists, onChange, calendarMode, onCalendarToggle }: Props) {
   const countForList = (id: string) => {
@@ -26,7 +25,7 @@ export function ListSwitcher({ active, tasks, activeLists, onChange, calendarMod
   const allLists = [TODAY_LIST_ID, ...activeLists]
 
   return (
-    <nav className="list-switcher" aria-label="Task lists">
+    <nav className="list-switcher" aria-label="Seznamy úkolů">
       {/* Scrollable tabs area */}
       <div className="list-tabs-scroll">
         {allLists.map((id) => {
@@ -38,7 +37,7 @@ export function ListSwitcher({ active, tasks, activeLists, onChange, calendarMod
               onClick={() => { if (calendarMode) onCalendarToggle(); onChange(id) }}
               aria-current={active === id && !calendarMode ? 'page' : undefined}
             >
-              {capitalize(id)}
+              {listLabel(id)}
               {count > 0 && <span className="count">{count}</span>}
             </button>
           )
@@ -49,8 +48,8 @@ export function ListSwitcher({ active, tasks, activeLists, onChange, calendarMod
       <button
         className={`list-tab calendar-tab${calendarMode ? ' active' : ''}`}
         onClick={onCalendarToggle}
-        aria-label="Calendar view"
-        title="Calendar view"
+        aria-label="Kalendář"
+        title="Kalendář"
       >
         <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
           <rect x="1" y="2.5" width="12" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.2"/>

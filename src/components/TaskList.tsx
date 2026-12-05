@@ -1,6 +1,6 @@
 import type { Task, FilterView } from '../types'
 import { TaskItem } from './TaskItem'
-import { isOverdue, isToday } from '../lib/parseDate'
+import { isOverdue, isToday } from '../lib/parseCs'
 
 interface Props {
   tasks: Task[]
@@ -16,10 +16,10 @@ interface Props {
 }
 
 const EMPTY_LABELS: Record<FilterView, string> = {
-  all: 'clear',
-  today: 'open',
-  upcoming: 'quiet',
-  overdue: 'good',
+  all: 'Žádné úkoly. Přidej první tlačítkem +',
+  today: 'Na dnešek nemáš nic naplánováno',
+  upcoming: 'Nic dalšího na obzoru',
+  overdue: 'Nic po termínu, skvělé'
 }
 
 export function TaskList({ tasks, filter, loading, showList, onToggleDone, onDelete, onStar, onSnooze, onPatchNote, onDoubleClick }: Props) {
@@ -35,7 +35,7 @@ export function TaskList({ tasks, filter, loading, showList, onToggleDone, onDel
     return (
       <div className="task-list-empty" onDoubleClick={onDoubleClick}>
         <div className="empty-glyph">∅</div>
-        <div className="empty-label">all {EMPTY_LABELS[filter]}</div>
+        <div className="empty-label">{EMPTY_LABELS[filter]}</div>
       </div>
     )
   }
@@ -71,11 +71,11 @@ export function TaskList({ tasks, filter, loading, showList, onToggleDone, onDel
 
   return (
     <div className="task-list-scroll" onDoubleClick={onDoubleClick}>
-      {renderGroup(starred.length > 0 ? '★ starred' : null, starred)}
-      {renderGroup(overdue.length > 0 ? '⚠ overdue' : null, overdue)}
-      {renderGroup(today.length > 0 ? '◎ today' : null, today)}
+      {renderGroup(starred.length > 0 ? '★ s hvězdičkou' : null, starred)}
+      {renderGroup(overdue.length > 0 ? '⚠ po termínu' : null, overdue)}
+      {renderGroup(today.length > 0 ? '◎ dnes' : null, today)}
       {renderGroup(null, rest)}
-      {done.length > 0 && renderGroup('✓ completed', done)}
+      {done.length > 0 && renderGroup('✓ splněno', done)}
     </div>
   )
 }

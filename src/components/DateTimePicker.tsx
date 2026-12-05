@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { createPortal } from 'react-dom'
+import { MONTHS, MONTHS_GENITIVE, DAYS_SHORT_MON, mondayIndex } from '../lib/cs'
 
 interface Props {
   value: Date | null
@@ -7,8 +8,7 @@ interface Props {
   onClose: () => void
 }
 
-const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
-const DAYS = ['Su','Mo','Tu','We','Th','Fr','Sa']
+const DAYS = DAYS_SHORT_MON
 
 function daysInMonth(year: number, month: number) {
   return new Date(year, month + 1, 0).getDate()
@@ -36,7 +36,7 @@ export function DateTimePicker({ value, onChange, onClose }: Props) {
     return () => document.removeEventListener('mousedown', handler)
   }, [onClose])
 
-  const firstDow = new Date(viewYear, viewMonth, 1).getDay()
+  const firstDow = mondayIndex(new Date(viewYear, viewMonth, 1).getDay())
   const totalDays = daysInMonth(viewYear, viewMonth)
   const today = new Date()
 
@@ -81,8 +81,8 @@ export function DateTimePicker({ value, onChange, onClose }: Props) {
   const MINS  = Array.from({ length: 12 }, (_, i) => i * 5)
 
   const selLabel = selDay
-    ? `${MONTHS[viewMonth]} ${selDay}, ${viewYear}  ${pad(hour)}:${pad(minute)}`
-    : 'No date'
+    ? `${selDay}. ${MONTHS_GENITIVE[viewMonth]} ${viewYear}  ${hour}:${pad(minute)}`
+    : 'Bez data'
 
   return createPortal(
     <div className="dtp-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
@@ -92,11 +92,11 @@ export function DateTimePicker({ value, onChange, onClose }: Props) {
         <div className="dtp-tabs">
           <button className={`dtp-tab${tab === 'date' ? ' active' : ''}`} onClick={() => setTab('date')}>
             <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><rect x="1" y="2.5" width="12" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.2"/><path d="M4 1v3M10 1v3M1 6h12" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/></svg>
-            Date
+            Datum
           </button>
           <button className={`dtp-tab${tab === 'time' ? ' active' : ''}`} onClick={() => setTab('time')}>
             <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="currentColor" strokeWidth="1.2"/><path d="M7 4v3.5l2 1.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/></svg>
-            Time
+            Čas
           </button>
         </div>
 
@@ -104,9 +104,9 @@ export function DateTimePicker({ value, onChange, onClose }: Props) {
           <div className="dtp-calendar">
             {/* Month nav */}
             <div className="dtp-month-nav">
-              <button className="dtp-nav-btn" onClick={prevMonth}>‹</button>
+              <button className="dtp-nav-btn" onClick={prevMonth} aria-label="Předchozí měsíc">‹</button>
               <span className="dtp-month-label">{MONTHS[viewMonth]} {viewYear}</span>
-              <button className="dtp-nav-btn" onClick={nextMonth}>›</button>
+              <button className="dtp-nav-btn" onClick={nextMonth} aria-label="Další měsíc">›</button>
             </div>
 
             {/* Day-of-week headers */}
@@ -131,9 +131,9 @@ export function DateTimePicker({ value, onChange, onClose }: Props) {
             {/* Quick buttons */}
             <div className="dtp-quick-row">
               {[
-                { label: 'Today', fn: () => { const t = new Date(); setViewYear(t.getFullYear()); setViewMonth(t.getMonth()); setSelDay(t.getDate()); setTab('time') } },
-                { label: 'Tomorrow', fn: () => { const t = new Date(); t.setDate(t.getDate()+1); setViewYear(t.getFullYear()); setViewMonth(t.getMonth()); setSelDay(t.getDate()); setTab('time') } },
-                { label: 'Weekend', fn: () => { const t = new Date(); const d=t.getDay(); t.setDate(t.getDate()+(6-d+7)%7||7); setViewYear(t.getFullYear()); setViewMonth(t.getMonth()); setSelDay(t.getDate()); setTab('time') } },
+                { label: 'Dnes', fn: () => { const t = new Date(); setViewYear(t.getFullYear()); setViewMonth(t.getMonth()); setSelDay(t.getDate()); setTab('time') } },
+                { label: 'Zítra', fn: () => { const t = new Date(); t.setDate(t.getDate()+1); setViewYear(t.getFullYear()); setViewMonth(t.getMonth()); setSelDay(t.getDate()); setTab('time') } },
+                { label: 'Víkend', fn: () => { const t = new Date(); const d=t.getDay(); t.setDate(t.getDate()+(6-d+7)%7||7); setViewYear(t.getFullYear()); setViewMonth(t.getMonth()); setSelDay(t.getDate()); setTab('time') } },
               ].map(({ label, fn }) => (
                 <button key={label} className="dtp-quick" onClick={fn}>{label}</button>
               ))}
@@ -144,12 +144,12 @@ export function DateTimePicker({ value, onChange, onClose }: Props) {
         {tab === 'time' && (
           <div className="dtp-time">
             <div className="dtp-time-label">
-              {selDay ? `${MONTHS[viewMonth]} ${selDay}` : 'Pick a date first'}
+              {selDay ? `${selDay}. ${MONTHS_GENITIVE[viewMonth]}` : 'Nejdřív vyber datum'}
             </div>
             <div className="dtp-time-row">
               {/* Hour scroll */}
               <div className="dtp-time-col">
-                <div className="dtp-time-col-label">Hour</div>
+                <div className="dtp-time-col-label">Hodina</div>
                 <div className="dtp-scroll-list">
                   {HOURS.map(h => (
                     <button
@@ -165,7 +165,7 @@ export function DateTimePicker({ value, onChange, onClose }: Props) {
               <div className="dtp-time-sep">:</div>
               {/* Minute scroll */}
               <div className="dtp-time-col">
-                <div className="dtp-time-col-label">Min</div>
+                <div className="dtp-time-col-label">Minuta</div>
                 <div className="dtp-scroll-list">
                   {MINS.map(m => (
                     <button
@@ -187,8 +187,8 @@ export function DateTimePicker({ value, onChange, onClose }: Props) {
         <div className="dtp-footer">
           <div className="dtp-sel-label">{selLabel}</div>
           <div className="dtp-footer-btns">
-            <button className="dtp-btn-clear" onClick={handleClear}>Clear</button>
-            <button className="dtp-btn-confirm" onClick={handleConfirm} disabled={selDay === null}>Set</button>
+            <button className="dtp-btn-clear" onClick={handleClear}>Vymazat</button>
+            <button className="dtp-btn-confirm" onClick={handleConfirm} disabled={selDay === null}>Nastavit</button>
           </div>
         </div>
       </div>

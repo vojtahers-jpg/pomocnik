@@ -10,7 +10,8 @@ import { Settings } from './components/Settings'
 import { CalendarView } from './components/CalendarView'
 import type { FilterView, AppSettings, Task } from './types'
 import { BUILTIN_LIST_IDS } from './types'
-import { isOverdue, isToday } from './lib/parseDate'
+import { isOverdue, isToday } from './lib/parseCs'
+import { TOAST, plural } from './lib/cs'
 import {
   scheduleTaskNotification,
   cancelTaskNotification,
@@ -198,17 +199,17 @@ export default function App() {
   }, [])
 
   const handleToggleDone = useCallback(
-    async (id: string) => { await toggleDone(id); cancelTaskNotification(id); toast('✓ done') },
+    async (id: string) => { await toggleDone(id); cancelTaskNotification(id); toast(TOAST.done) },
     [toggleDone, toast]
   )
 
   const handleDelete = useCallback(
-    async (id: string) => { await removeTask(id); cancelTaskNotification(id); toast('deleted') },
+    async (id: string) => { await removeTask(id); cancelTaskNotification(id); toast(TOAST.deleted) },
     [removeTask, toast]
   )
 
   const handleSnooze = useCallback(
-    async (id: string) => { await snoozeTask(id); resetNotifiedStatus(id); toast('snoozed +1h') },
+    async (id: string) => { await snoozeTask(id); resetNotifiedStatus(id); toast(TOAST.snoozed) },
     [snoozeTask, toast]
   )
 
@@ -241,7 +242,7 @@ export default function App() {
 
   const handleAddTask = (task: Omit<Task, 'id'>) => {
     addTask(task)
-    toast('task added')
+    toast(TOAST.added)
   }
 
   const overdueCount = allTasks.filter((t) => !t.done && t.dueDate && isOverdue(t.dueDate)).length
@@ -253,7 +254,7 @@ export default function App() {
     return (
       <div className="loading-screen">
         <div className="loading-title">folio</div>
-        <div className="loading-sub">loading</div>
+        <div className="loading-sub">načítám</div>
       </div>
     )
   }
@@ -264,29 +265,29 @@ export default function App() {
       onTouchStart={handleDoubleTap}
       onDoubleClick={handleDoubleTap}
     >
-      <aside className="desktop-rail" aria-label="Overview">
+      <aside className="desktop-rail" aria-label="Přehled">
         <div>
           <div className="desktop-kicker">folio.</div>
           <div className="desktop-date">
-            {new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'short', day: 'numeric' }).format(new Date())}
+            {new Intl.DateTimeFormat('cs-CZ', { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date())}
           </div>
         </div>
 
         <div className="desktop-metrics">
           <div className="desktop-metric">
-            <span>Open</span>
+            <span>Otevřené</span>
             <strong>{openCount}</strong>
           </div>
           <div className="desktop-metric">
-            <span>Today</span>
+            <span>Dnes</span>
             <strong>{todayCount}</strong>
           </div>
           <div className="desktop-metric">
-            <span>Starred</span>
+            <span>S hvězdičkou</span>
             <strong>{starredCount}</strong>
           </div>
           <div className="desktop-metric urgent">
-            <span>Overdue</span>
+            <span>Po termínu</span>
             <strong>{overdueCount}</strong>
           </div>
         </div>
@@ -307,13 +308,13 @@ export default function App() {
             >
               <span className="dot" />
               {user && !user.isAnonymous
-                ? 'synced'
-                : `guest·${user?.uid?.slice(-4) ?? '…'}`}
+                ? 'synchronizováno'
+                : `host·${user?.uid?.slice(-4) ?? '…'}`}
             </div>
             <button
               className={`icon-btn${settingsOpen ? ' active' : ''}`}
               onClick={() => setSettingsOpen(true)}
-              aria-label="Settings"
+              aria-label="Nastavení"
             >
               {/* Cog / settings icon */}
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -331,7 +332,7 @@ export default function App() {
         {/* Overdue banner */}
         {overdueCount > 0 && filter !== 'overdue' && !calendarMode && (
           <div className="overdue-banner" onClick={() => setFilter('overdue')} style={{ cursor: 'pointer' }}>
-            {overdueCount} overdue task{overdueCount > 1 ? 's' : ''} → tap to view
+            {overdueCount} {plural(overdueCount, 'úkol', 'úkoly', 'úkolů')} po termínu → klepni pro zobrazení
           </div>
         )}
 
@@ -378,7 +379,7 @@ export default function App() {
       <button
         className={`add-task-fab${addOpen ? ' open' : ''}`}
         onClick={() => setAddOpen(true)}
-        aria-label="Add task"
+        aria-label="Přidat úkol"
       >
         +
       </button>

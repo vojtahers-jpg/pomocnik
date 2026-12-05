@@ -6,7 +6,8 @@ import {
   updateTask,
   deleteTask,
 } from '../lib/firestore'
-import { isToday, isOverdue, isUpcoming } from '../lib/parseDate'
+import { isToday, isOverdue, isUpcoming } from '../lib/parseCs'
+import { TOAST, errorMessage } from '../lib/cs'
 
 const QUEUE_KEY = 'folio_offline_queue'
 
@@ -28,7 +29,7 @@ export function useTasks(uid: string | null, listId: string, filter: FilterView,
       (t) => { setTasks(t); setLoading(false) },
       (err) => {
         console.error('Firestore subscription error:', err)
-        onError?.(`Sync error: ${err.code ?? err.message}`)
+        onError?.(TOAST.syncError(errorMessage(err)))
         setLoading(false)
       }
     )
@@ -57,7 +58,7 @@ export function useTasks(uid: string | null, listId: string, filter: FilterView,
         setTasks((prev) => prev.map((t) => (t.id === tempId ? { ...t, id } : t)))
       } catch (e: any) {
         console.error('Failed to save task:', e)
-        onError?.(`Save failed: ${e?.code ?? e?.message ?? 'unknown error'}`)
+        onError?.(TOAST.saveError(errorMessage(e)))
         const queue = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]')
         queue.push({ task })
         localStorage.setItem(QUEUE_KEY, JSON.stringify(queue))

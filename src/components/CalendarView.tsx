@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Task } from '../types'
-import { formatDue, isOverdue } from '../lib/parseDate'
+import { formatDue, isOverdue } from '../lib/parseCs'
+import { MONTHS, DAYS_SHORT_MON, mondayIndex, listLabel, tasksCount } from '../lib/cs'
 
 interface Props {
   tasks: Task[]
@@ -9,8 +10,7 @@ interface Props {
   onSnooze: (id: string) => void
 }
 
-const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December']
-const DAYS_SHORT = ['Su','Mo','Tu','We','Th','Fr','Sa']
+const DAYS_SHORT = DAYS_SHORT_MON
 
 function pad(n: number) { return String(n).padStart(2, '0') }
 
@@ -35,7 +35,7 @@ export function CalendarView({ tasks, onToggleDone, onDelete, onSnooze }: Props)
     else setViewMonth(m => m + 1)
   }
 
-  const firstDow  = new Date(viewYear, viewMonth, 1).getDay()
+  const firstDow  = mondayIndex(new Date(viewYear, viewMonth, 1).getDay())
   const totalDays = new Date(viewYear, viewMonth + 1, 0).getDate()
 
   // Build grid cells
@@ -64,9 +64,9 @@ export function CalendarView({ tasks, onToggleDone, onDelete, onSnooze }: Props)
     <div className="calendar-view">
       {/* Month nav */}
       <div className="cal-month-nav">
-        <button className="cal-nav-btn" onClick={prevMonth}>‹</button>
+        <button className="cal-nav-btn" onClick={prevMonth} aria-label="Předchozí měsíc">‹</button>
         <span className="cal-month-label">{MONTHS[viewMonth]} {viewYear}</span>
-        <button className="cal-nav-btn" onClick={nextMonth}>›</button>
+        <button className="cal-nav-btn" onClick={nextMonth} aria-label="Další měsíc">›</button>
       </div>
 
       {/* Day-of-week headers */}
@@ -102,11 +102,11 @@ export function CalendarView({ tasks, onToggleDone, onDelete, onSnooze }: Props)
       {/* Selected day task list */}
       <div className="cal-day-tasks">
         <div className="cal-day-heading">
-          {sameDay(selDay, now) ? 'Today' : selDay.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' })}
-          <span className="cal-day-count">{selTasks.length} task{selTasks.length !== 1 ? 's' : ''}</span>
+          {sameDay(selDay, now) ? 'Dnes' : selDay.toLocaleDateString('cs-CZ', { weekday: 'long', month: 'long', day: 'numeric' })}
+          <span className="cal-day-count">{tasksCount(selTasks.length)}</span>
         </div>
         {selTasks.length === 0 ? (
-          <div className="cal-day-empty">no tasks scheduled</div>
+          <div className="cal-day-empty">na tento den nic není</div>
         ) : (
           <div className="cal-task-list">
             {selTasks.map((t) => {
@@ -126,19 +126,19 @@ export function CalendarView({ tasks, onToggleDone, onDelete, onSnooze }: Props)
                     <div className={`task-text${t.done ? ' done' : ''}`}>{t.text}</div>
                     <div className="task-meta">
                       {t.dueDate && <span className={`task-due${over ? ' overdue' : ''}`}>{formatDue(t.dueDate)}</span>}
-                      <span className="task-list-badge">{t.listId}</span>
+                      <span className="task-list-badge">{listLabel(t.listId)}</span>
                     </div>
                   </div>
                   <div className="cal-task-actions">
                     {over && (
-                      <button className="cal-action-btn snooze" onClick={() => onSnooze(t.id)} title="Snooze 1h">
+                      <button className="cal-action-btn snooze" onClick={() => onSnooze(t.id)} title="Odložit o hodinu">
                         <svg width="12" height="12" viewBox="0 0 14 14" fill="none">
                           <circle cx="7" cy="7" r="5.5" stroke="currentColor" strokeWidth="1.2"/>
                           <path d="M7 4v3.5l2 1.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
                         </svg>
                       </button>
                     )}
-                    <button className="cal-action-btn del" onClick={() => onDelete(t.id)} title="Delete">
+                    <button className="cal-action-btn del" onClick={() => onDelete(t.id)} title="Smazat">
                       <svg width="10" height="12" viewBox="0 0 12 14" fill="none">
                         <path d="M1 3h10M4 3V2h4v1M2 3l1 9h6l1-9" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
                       </svg>

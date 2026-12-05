@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import type { Task } from '../types'
-import { parseTaskInput } from '../lib/parseDate'
+import { parseTaskInput } from '../lib/parseCs'
+import { listLabel } from '../lib/cs'
 import { DateTimePicker } from './DateTimePicker'
 import { NoteEditor } from './NoteEditor'
 
@@ -15,12 +16,12 @@ interface Props {
 }
 
 const REMINDER_OPTIONS = [
-  { label: 'Use default', value: -1 },
+  { label: 'Výchozí', value: -1 },
   { label: '5 min', value: 5 },
   { label: '15 min', value: 15 },
   { label: '30 min', value: 30 },
-  { label: '1 hour', value: 60 },
-  { label: '1 day', value: 1440 },
+  { label: '1 hodinu', value: 60 },
+  { label: '1 den', value: 1440 },
 ]
 
 export function AddTask({ isOpen, onClose, onAdd, activeList, uid, defaultReminderLeadTime, activeLists }: Props) {
@@ -90,12 +91,6 @@ export function AddTask({ isOpen, onClose, onAdd, activeList, uid, defaultRemind
     onClose()
   }
 
-  const reminderLabel = parsed.reminderLeadTime !== null
-    ? `${parsed.reminderLeadTime} min (from text)`
-    : reminderMins === -1
-    ? `default (${defaultReminderLeadTime} min)`
-    : null
-
   return (
     <>
       <div
@@ -109,7 +104,7 @@ export function AddTask({ isOpen, onClose, onAdd, activeList, uid, defaultRemind
         <input
           ref={inputRef}
           className="add-task-input"
-          placeholder='"Call dentist Thursday 9am, 15 min before"'
+          placeholder="např. zavolat zubaři ve čtvrtek v 9, připomenout 15 minut předem"
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={(e) => {
@@ -133,7 +128,7 @@ export function AddTask({ isOpen, onClose, onAdd, activeList, uid, defaultRemind
             {note ? (
               <span className="note-preview-snippet">{note.slice(0, 60)}{note.length > 60 ? '…' : ''}</span>
             ) : (
-              'Write note…'
+              'Napsat poznámku…'
             )}
             <span className="note-open-arrow">↗</span>
           </button>
@@ -147,9 +142,9 @@ export function AddTask({ isOpen, onClose, onAdd, activeList, uid, defaultRemind
               style={{ cursor: 'pointer', border: 'none', background: 'none', padding: 0 }}
               onClick={() => setShowPicker(true)}
             >
-              {resolvedDate.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}
+              {resolvedDate.toLocaleDateString('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric' })}
               {' '}
-              {resolvedDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+              {resolvedDate.toLocaleTimeString('cs-CZ', { hour: 'numeric', minute: '2-digit' })}
               <span style={{ marginLeft: 4, opacity: 0.6, fontSize: 9 }}>▾</span>
             </button>
           ) : (
@@ -158,7 +153,7 @@ export function AddTask({ isOpen, onClose, onAdd, activeList, uid, defaultRemind
               onClick={() => setShowPicker(true)}
             >
               <svg width="11" height="11" viewBox="0 0 14 14" fill="none"><rect x="1" y="2.5" width="12" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.3"/><path d="M4 1v3M10 1v3M1 6h12" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/></svg>
-              {parsed.dueDate ? 'Parsed: override date' : 'Set date & time'}
+              {parsed.dueDate ? 'Změnit rozpoznané datum' : 'Datum a čas'}
             </button>
           )}
           {resolvedDate && (
@@ -166,7 +161,7 @@ export function AddTask({ isOpen, onClose, onAdd, activeList, uid, defaultRemind
               className="datetime-clear"
               style={{ marginLeft: 6 }}
               onClick={() => { setDueDate(null) }}
-              title="Clear date"
+              title="Smazat datum"
             >
               ✕
             </button>
@@ -176,10 +171,10 @@ export function AddTask({ isOpen, onClose, onAdd, activeList, uid, defaultRemind
         {/* Reminder section — always visible */}
         <div className="reminder-section">
           <div className="reminder-row">
-            <span className="reminder-label">Remind</span>
+            <span className="reminder-label">Připomenout</span>
             {parsed.reminderLeadTime !== null ? (
               <span style={{ fontSize: 11, color: 'var(--accent)' }}>
-                {parsed.reminderLeadTime} min before (from text)
+                {parsed.reminderLeadTime} min předem (z textu)
               </span>
             ) : (
               <div className="reminder-mode-toggle">
@@ -187,13 +182,13 @@ export function AddTask({ isOpen, onClose, onAdd, activeList, uid, defaultRemind
                   className={`reminder-mode-btn${reminderMode === 'before' ? ' active' : ''}`}
                   onClick={() => { setReminderMode('before'); setShowReminderPicker(false) }}
                 >
-                  Before due
+                  Před termínem
                 </button>
                 <button
                   className={`reminder-mode-btn${reminderMode === 'at' ? ' active' : ''}`}
                   onClick={() => setReminderMode('at')}
                 >
-                  Specific time
+                  V určený čas
                 </button>
               </div>
             )}
@@ -205,15 +200,15 @@ export function AddTask({ isOpen, onClose, onAdd, activeList, uid, defaultRemind
               value={reminderMins}
               onChange={(e) => setReminderMins(Number(e.target.value))}
             >
-              <option value={-1}>No reminder</option>
+              <option value={-1}>Bez připomínky</option>
               {REMINDER_OPTIONS.filter(o => o.value !== -1).map(o => (
                 <option key={o.value} value={o.value}>
                   {resolvedDate
-                    ? `${o.label} before (${new Date(resolvedDate.getTime() - o.value * 60000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})`
+                    ? `${o.label} předem (${new Date(resolvedDate.getTime() - o.value * 60000).toLocaleTimeString('cs-CZ', { hour: 'numeric', minute: '2-digit' })})`
                     : o.label}
                 </option>
               ))}
-              <option value={defaultReminderLeadTime}>Default ({defaultReminderLeadTime} min)</option>
+              <option value={defaultReminderLeadTime}>Výchozí ({defaultReminderLeadTime} min)</option>
             </select>
           )}
 
@@ -228,14 +223,14 @@ export function AddTask({ isOpen, onClose, onAdd, activeList, uid, defaultRemind
                   <path d="M7 4v3.5l2 1.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
                 </svg>
                 {reminderAt
-                  ? reminderAt.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
-                  : 'Pick date & time'}
+                  ? reminderAt.toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', hour: 'numeric', minute: '2-digit' })
+                  : 'Vybrat datum a čas'}
               </button>
               {reminderAt && (
                 <button
                   className="reminder-clear-btn"
                   onClick={() => { setReminderAt(null); setShowReminderPicker(false) }}
-                  title="Clear reminder"
+                  title="Zrušit připomínku"
                 >✕</button>
               )}
             </div>
@@ -261,7 +256,7 @@ export function AddTask({ isOpen, onClose, onAdd, activeList, uid, defaultRemind
             onChange={(e) => setList(e.target.value)}
           >
             {activeLists.map((id) => (
-              <option key={id} value={id}>{id.charAt(0).toUpperCase() + id.slice(1)}</option>
+              <option key={id} value={id}>{listLabel(id)}</option>
             ))}
           </select>
 
@@ -269,30 +264,30 @@ export function AddTask({ isOpen, onClose, onAdd, activeList, uid, defaultRemind
             className="reminder-select"
             value={recurring ?? 'none'}
             onChange={(e) => setRecurring(e.target.value === 'none' ? null : e.target.value as 'daily' | 'weekly')}
-            title="Recurring"
+            title="Opakování"
           >
-            <option value="none">Once</option>
-            <option value="daily">↻ Daily</option>
-            <option value="weekly">↻ Weekly</option>
+            <option value="none">Jednou</option>
+            <option value="daily">↻ Denně</option>
+            <option value="weekly">↻ Týdně</option>
           </select>
 
           <button
             className={`datetime-toggle${showNote || note ? ' active' : ''}`}
             onClick={() => { setShowNote(s => !s); if (!showNote && !note) setNoteEditorOpen(true) }}
-            title="Add note"
+            title="Přidat poznámku"
           >
             <svg width="11" height="11" viewBox="0 0 14 14" fill="none"><path d="M2 3h10M2 6.5h7M2 10h5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/></svg>
-            Note
+            Poznámka
           </button>
 
-          <button className="add-task-cancel" onClick={onClose}>Cancel</button>
+          <button className="add-task-cancel" onClick={onClose}>Zrušit</button>
 
           <button
             className="add-task-submit"
             onClick={handleSubmit}
             disabled={!value.trim()}
           >
-            Add
+            Přidat
           </button>
         </div>
       </div>

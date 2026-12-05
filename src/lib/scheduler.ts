@@ -140,7 +140,7 @@ export function scheduleTaskNotification(
   const timeoutId = setTimeout(async () => {
     timers.delete(taskId)
     notifiedMap.set(taskId, notifyAtMs)
-    await showLocalNotification(taskId, taskTitle, 'Task reminder')
+    await showLocalNotification(taskId, taskTitle, 'Připomínka úkolu')
     // Once fired locally, cancel from Worker to avoid duplicate
     workerCancel(taskId)
   }, actualDelay)

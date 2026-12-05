@@ -32,13 +32,14 @@ export default defineConfig({
       },
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Folio — Personal Tasks',
+        name: 'Folio – úkoly',
         short_name: 'Folio',
-        description: 'A minimal offline-first personal task manager',
+        description: 'Osobní správce úkolů, funguje i offline',
         theme_color: '#080808',
         background_color: '#080808',
         display: 'standalone',
-        orientation: 'any',
+        lang: 'cs',
+        orientation: 'portrait',
         start_url: basePath,
         scope: basePath,
         icons: [
@@ -57,9 +58,9 @@ export default defineConfig({
         categories: ['productivity', 'utilities'],
         shortcuts: [
           {
-            name: 'Add Task',
-            short_name: 'Add',
-            description: 'Quickly add a new task',
+            name: 'Přidat úkol',
+            short_name: 'Přidat',
+            description: 'Rychle přidat nový úkol',
             url: `${basePath}?action=add`,
             icons: [{ src: 'pwa-192x192.png', sizes: '192x192' }],
           },

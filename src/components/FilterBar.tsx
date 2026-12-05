@@ -1,6 +1,6 @@
 import { useDrag } from '@use-gesture/react'
 import type { FilterView, Task } from '../types'
-import { isOverdue } from '../lib/parseDate'
+import { isOverdue } from '../lib/parseCs'
 
 interface Props {
   active: FilterView
@@ -9,7 +9,7 @@ interface Props {
 }
 
 const FILTERS: FilterView[] = ['all', 'today', 'upcoming', 'overdue']
-const FILTER_LABELS: Record<FilterView, string> = { all: 'All', today: 'Today', upcoming: 'Upcoming', overdue: 'Overdue' }
+const FILTER_LABELS: Record<FilterView, string> = { all: 'Vše', today: 'Dnes', upcoming: 'Brzy', overdue: 'Po termínu' }
 
 export function FilterBar({ active, tasks, onChange }: Props) {
   const overdueCount = tasks.filter((t) => !t.done && t.dueDate && isOverdue(t.dueDate)).length
@@ -41,7 +41,7 @@ export function FilterBar({ active, tasks, onChange }: Props) {
         >
           {FILTER_LABELS[id]}
           {id === 'overdue' && overdueCount > 0 && (
-            <span className="overdue-dot" title={`${overdueCount} overdue`} />
+            <span className="overdue-dot" title={`${overdueCount} po termínu`} />
           )}
         </button>
       ))}

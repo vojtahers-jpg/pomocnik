@@ -1,7 +1,8 @@
 import { useDrag } from '@use-gesture/react'
 import { useRef, useState } from 'react'
 import type { Task } from '../types'
-import { formatDue, isOverdue, isToday } from '../lib/parseDate'
+import { formatDue, isOverdue, isToday } from '../lib/parseCs'
+import { listLabel } from '../lib/cs'
 import { renderMarkdown } from '../lib/markdown'
 import { NoteEditor } from './NoteEditor'
 
@@ -106,14 +107,14 @@ export function TaskItem({ task, showList, onToggleDone, onDelete, onStar, onSno
                   <circle cx="7" cy="7" r="5.5" stroke="currentColor" strokeWidth="1.2"/>
                   <path d="M7 4v3.5l2 1.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
                 </svg>
-                +1h
+                +1 h
               </button>
             )}
             <button className="tray-btn del" onClick={handleDelete}>
               <svg width="11" height="13" viewBox="0 0 12 14" fill="none">
                 <path d="M1 3h10M4 3V2h4v1M2 3l1 9h6l1-9" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
               </svg>
-              Delete
+              Smazat
             </button>
           </div>
         ) : (
@@ -150,11 +151,11 @@ export function TaskItem({ task, showList, onToggleDone, onDelete, onStar, onSno
             )}
             {task.recurring && (
               <span className="task-recurring-badge">
-                {task.recurring === 'daily' ? '↻ daily' : '↻ weekly'}
+                {task.recurring === 'daily' ? '↻ denně' : '↻ týdně'}
               </span>
             )}
             {showList && (
-              <span className="task-list-badge">{task.listId}</span>
+              <span className="task-list-badge">{listLabel(task.listId)}</span>
             )}
           </div>
         </div>
@@ -163,7 +164,7 @@ export function TaskItem({ task, showList, onToggleDone, onDelete, onStar, onSno
         <button
           className={`task-star${task.starred ? ' starred' : ''}`}
           onClick={(e) => { e.stopPropagation(); onStar(task.id) }}
-          aria-label="Star task"
+          aria-label="Označit hvězdičkou"
         >
           {task.starred ? '★' : '☆'}
         </button>
@@ -200,7 +201,7 @@ export function TaskItem({ task, showList, onToggleDone, onDelete, onStar, onSno
               <svg width="11" height="11" viewBox="0 0 14 14" fill="none">
                 <path d="M9 2l3 3L4 13H1v-3L9 2z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round"/>
               </svg>
-              Edit note
+              Upravit poznámku
             </button>
           )}
         </div>
@@ -210,7 +211,7 @@ export function TaskItem({ task, showList, onToggleDone, onDelete, onStar, onSno
           className="task-note-add-btn"
           onClick={(e) => { e.stopPropagation(); setNoteEditorOpen(true) }}
         >
-          + Add note
+          + Přidat poznámku
         </button>
       )}
 

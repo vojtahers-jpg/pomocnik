@@ -104,12 +104,12 @@ function BlockLine({ block, isFocused, onChange, onFocus, onKeyDown, onCheckTogg
         className={`ne-input ne-input-${block.type}`}
         value={block.content}
         placeholder={
-          block.type === 'h1' ? 'Heading 1' :
-          block.type === 'h2' ? 'Heading 2' :
-          block.type === 'h3' ? 'Heading 3' :
-          block.type === 'bullet' ? 'List item' :
-          isCheck ? 'To-do item' :
-          'Write something…'
+          block.type === 'h1' ? 'Nadpis 1' :
+          block.type === 'h2' ? 'Nadpis 2' :
+          block.type === 'h3' ? 'Nadpis 3' :
+          block.type === 'bullet' ? 'Položka seznamu' :
+          isCheck ? 'Úkol k odškrtnutí' :
+          'Napiš něco…'
         }
         onChange={(e) => onChange(block.id, e.target.value)}
         onFocus={() => onFocus(block.id)}
@@ -130,12 +130,12 @@ interface Props {
 }
 
 const BLOCK_TYPES: { label: string; type: BlockType; title: string }[] = [
-  { label: 'H1', type: 'h1',        title: 'Heading 1' },
-  { label: 'H2', type: 'h2',        title: 'Heading 2' },
-  { label: 'H3', type: 'h3',        title: 'Heading 3' },
-  { label: '•',  type: 'bullet',    title: 'Bullet list' },
-  { label: '☐',  type: 'check',     title: 'Checklist' },
-  { label: '─',  type: 'hr',        title: 'Divider' },
+  { label: 'H1', type: 'h1',        title: 'Nadpis 1' },
+  { label: 'H2', type: 'h2',        title: 'Nadpis 2' },
+  { label: 'H3', type: 'h3',        title: 'Nadpis 3' },
+  { label: '•',  type: 'bullet',    title: 'Odrážky' },
+  { label: '☐',  type: 'check',     title: 'Zaškrtávací seznam' },
+  { label: '─',  type: 'hr',        title: 'Oddělovač' },
 ]
 
 export function NoteEditor({ isOpen, value, onChange, onClose, taskTitle }: Props) {
@@ -253,12 +253,12 @@ export function NoteEditor({ isOpen, value, onChange, onClose, taskTitle }: Prop
     <div className="note-editor-overlay open">
       {/* Header */}
       <div className="note-editor-header">
-        <button className="note-editor-back" onClick={onClose} aria-label="Back">
+        <button className="note-editor-back" onClick={onClose} aria-label="Zpět">
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
             <path d="M11 4L6 9l5 5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
         </button>
-        <div className="note-editor-title">{taskTitle ? taskTitle : 'Note'}</div>
+        <div className="note-editor-title">{taskTitle ? taskTitle : 'Poznámka'}</div>
       </div>
 
       {/* Toolbar */}
@@ -274,7 +274,7 @@ export function NoteEditor({ isOpen, value, onChange, onClose, taskTitle }: Prop
             {t.label}
           </button>
         ))}
-        <span className="note-toolbar-hint">tap to apply style to current line</span>
+        <span className="note-toolbar-hint">klepnutím použiješ styl na aktuální řádek</span>
       </div>
 
       {/* Block editor */}
