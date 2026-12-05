@@ -3509,3 +3509,49 @@ body {
   color: var(--text-dim);
   cursor: pointer;
 }
+
+/* ═══ Spodní panel nad klávesnicí (viz hooks/useSheetKeyboard.ts) ══════════
+   Při otevřeném panelu se stránka nerozjede: nic se neroluje, panel sedí
+   na horní hraně klávesnice a jeho obsah se roluje uvnitř.
+   ════════════════════════════════════════════════════════════════════════ */
+html.sheet-open,
+html.sheet-open body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.add-task-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.add-task-panel > .panel-handle,
+.add-task-panel > .biz-sheet-title,
+.add-task-panel > .add-task-input,
+.add-task-panel > .biz-hint,
+.add-task-panel > .add-task-actions {
+  flex: none;
+}
+
+.sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  margin: 0 -20px;
+  padding: 0 20px 4px;
+}
+
+.add-task-panel > .add-task-actions {
+  padding-top: 12px;
+}
+
+@media (max-width: 899px) {
+  .add-task-panel {
+    bottom: var(--sheet-kb, 0px);
+    max-height: calc(var(--sheet-vvh, 100dvh) - var(--safe-top) - 12px);
+  }
+
+}

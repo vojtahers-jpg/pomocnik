@@ -771,3 +771,9 @@ body,
   color: inherit;
   letter-spacing: inherit;
 }
+
+/* Formulář zakázky je rolovací tělo panelu */
+.sheet-body.biz-form {
+  margin: 12px -20px 0;
+  padding: 2px 20px 4px;
+}

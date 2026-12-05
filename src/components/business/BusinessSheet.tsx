@@ -3,6 +3,7 @@ import type { Job, Expense, Goal, JobStatus, ExpenseCategory } from '../../types
 import { JOB_STATUSES, EXPENSE_CATEGORIES } from '../../types'
 import { parseJobInput, parseExpenseInput, findAmount, JOB_STATUS_LABEL, EXPENSE_CATEGORY_LABEL, formatCZK } from '../../lib/money'
 import { toDateInput, fromDateInput } from './shared'
+import { useSheetKeyboard } from '../../hooks/useSheetKeyboard'
 
 export type SheetKind = 'job' | 'expense' | 'goal' | 'deposit'
 
@@ -41,6 +42,7 @@ export function BusinessSheet(p: Props) {
   const { open, kind, onClose } = p
   const editing = (kind === 'job' && p.job) || (kind === 'expense' && p.expense) || (kind === 'goal' && p.goal) || null
   const quickRef = useRef<HTMLInputElement>(null)
+  useSheetKeyboard(open)
 
   const [quick, setQuick] = useState('')
   const [title, setTitle] = useState('')
@@ -146,7 +148,7 @@ export function BusinessSheet(p: Props) {
         </>
       )}
 
-      <div className="biz-form">
+      <div className="sheet-body biz-form">
         {kind === 'job' && (
           <>
             <label><span>Klient</span><input className="biz-input" value={client} onChange={(e) => setClient(e.target.value)} placeholder="Novák s.r.o." /></label>

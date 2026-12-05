@@ -6,6 +6,7 @@ import { formatMinutes } from '../lib/parseCs'
 import { DurationPicker } from './DurationPicker'
 import { DateTimePicker } from './DateTimePicker'
 import { NoteEditor } from './NoteEditor'
+import { useSheetKeyboard } from '../hooks/useSheetKeyboard'
 
 interface Props {
   isOpen: boolean
@@ -43,6 +44,7 @@ export function AddTask({ isOpen, onClose, onAdd, activeList, uid, defaultRemind
   const inputRef = useRef<HTMLInputElement>(null)
 
   const parsed = parseTaskInput(value)
+  useSheetKeyboard(isOpen)
 
   // Resolved due: manual picker takes priority over NL-parsed
   const resolvedDate = dueDate ?? parsed.dueDate
@@ -105,7 +107,7 @@ export function AddTask({ isOpen, onClose, onAdd, activeList, uid, defaultRemind
       >
         <div className="panel-handle" />
 
-        {/* Main task input */}
+        {/* Pole pro název — vždy nahoře, nad klávesnicí */}
         <input
           ref={inputRef}
           className="add-task-input"
@@ -120,6 +122,9 @@ export function AddTask({ isOpen, onClose, onAdd, activeList, uid, defaultRemind
           autoCorrect="off"
           spellCheck={false}
         />
+
+        {/* Zbytek panelu se roluje uvnitř, stránka za ním stojí */}
+        <div className="sheet-body">
 
         {/* Note button — opens full-screen NoteEditor */}
         {(showNote || note) && (
@@ -264,8 +269,7 @@ export function AddTask({ isOpen, onClose, onAdd, activeList, uid, defaultRemind
           )}
         </div>
 
-        {/* Spacer */}
-        <div style={{ height: 14 }} />
+        </div>
 
         {/* Actions row */}
         <div className="add-task-actions">

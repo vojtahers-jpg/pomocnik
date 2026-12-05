@@ -141,31 +141,6 @@ export default function App() {
 
   const hasReminderTasks = allTasks.some((t) => !t.done && (t.reminderAt || t.dueDate))
 
-  // Global visual viewport tracker — sets --keyboard-height CSS variable
-  // baseHeight is captured at mount (no keyboard yet) as the stable reference.
-  // iOS: window.innerHeight shrinks with keyboard, but we only care about vv.height
-  // Android: window.innerHeight stays fixed
-  // Both: vv.height is the visible area above the keyboard. baseHeight - vv.height = keyboard height.
-  useEffect(() => {
-    const root = document.documentElement
-    const vv = window.visualViewport
-    // snapshot before any keyboard opens; use screen.availHeight as most stable value
-    const baseHeight = vv?.height ?? window.innerHeight
-    const update = () => {
-      if (!vv) return
-      const kbHeight = Math.max(0, baseHeight - vv.height)
-      root.style.setProperty('--keyboard-height', `${kbHeight}px`)
-      root.style.setProperty('--vvh', `${vv.height}px`)
-    }
-    vv?.addEventListener('resize', update)
-    vv?.addEventListener('scroll', update)
-    update()
-    return () => {
-      vv?.removeEventListener('resize', update)
-      vv?.removeEventListener('scroll', update)
-    }
-  }, [])
-
   // URL shortcut ?action=add
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
