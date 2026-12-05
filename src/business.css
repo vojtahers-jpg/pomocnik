@@ -793,3 +793,34 @@ body,
 .biz-row:active { transform: scale(0.985); transition: transform 120ms var(--ease-out); }
 .biz-chip { transition: transform 150ms var(--ease-out); }
 .biz-chip:active { transform: scale(0.92); }
+
+/* Zakázka z faktury */
+.biz-invoice { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.biz-invoice-btn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px dashed var(--border-2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease-out), background var(--dur) var(--ease-out), transform 150ms var(--ease-out);
+}
+.biz-invoice-btn svg { color: var(--accent); }
+.biz-invoice-btn:active { transform: scale(0.96); }
+.biz-invoice-btn.busy { border-style: solid; border-color: var(--accent); animation: pulse 1.2s ease-in-out infinite; }
+.biz-invoice-msg {
+  margin: 0 2px;
+  font-size: 13px;
+  color: var(--text-muted);
+  animation: bizRowIn 240ms var(--ease-out) both;
+}
+.biz-invoice-msg.done { color: var(--accent); }
+.biz-invoice-msg.error { color: var(--danger); }

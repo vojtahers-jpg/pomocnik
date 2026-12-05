@@ -16,6 +16,7 @@
     "@use-gesture/react": "^10.3.1",
     "chrono-node": "^2.9.0",
     "firebase": "^12.10.0",
+    "pdfjs-dist": "^4.10.38",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

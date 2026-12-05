@@ -4,6 +4,8 @@ import { JOB_STATUSES, EXPENSE_CATEGORIES } from '../../types'
 import { parseJobInput, parseExpenseInput, findAmount, JOB_STATUS_LABEL, EXPENSE_CATEGORY_LABEL, formatCZK } from '../../lib/money'
 import { toDateInput, fromDateInput } from './shared'
 import { useSheetKeyboard, useLockedSheetHeight } from '../../hooks/useSheetKeyboard'
+import { IconReceipt } from '../Icons'
+import type { ParsedInvoice } from '../../lib/invoice'
 
 export type SheetKind = 'job' | 'expense' | 'goal' | 'deposit'
 
@@ -56,6 +58,8 @@ export function BusinessSheet(p: Props) {
   const [category, setCategory] = useState<ExpenseCategory>('other')
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [filled, setFilled] = useState(0) // zvýší se po naplnění formuláře
+  const [invoice, setInvoice] = useState<{ state: 'idle' | 'reading' | 'done' | 'error'; msg: string }>({ state: 'idle', msg: '' })
+  const fileRef = useRef<HTMLInputElement>(null)
 
   useLockedSheetHeight(panelRef, open, filled)
 
@@ -64,6 +68,7 @@ export function BusinessSheet(p: Props) {
     if (!open) return
     setQuick('')
     setConfirmDelete(false)
+    setInvoice({ state: 'idle', msg: '' })
     const today = toDateInput(Date.now())
     if (kind === 'job') {
       const j = p.job
@@ -95,6 +100,55 @@ export function BusinessSheet(p: Props) {
       const r = parseExpenseInput(v)
       setTitle(r.title); setAmount(showAmount(r.amount)); setCategory(r.category); setDate(toDateInput(r.date))
     }
+  }
+
+  // Zakázka z faktury: PDF se přečte v telefonu (pdf.js), nic se neodesílá
+  const onInvoice = async (file: File | undefined) => {
+    if (!file) return
+    setInvoice({ state: 'reading', msg: 'Čtu fakturu…' })
+    try {
+      const { readPdfItems, parseInvoice } = await import('../../lib/invoice')
+      const items = await readPdfItems(file)
+      if (items.length < 5) {
+        setInvoice({ state: 'error', msg: 'V PDF není text (asi sken nebo fotka). Zkus PDF přímo z fakturačního programu.' })
+        return
+      }
+      applyInvoice(parseInvoice(items))
+    } catch (e) {
+      console.error('Faktura:', e)
+      setInvoice({ state: 'error', msg: 'Tohle PDF se nepodařilo přečíst.' })
+    } finally {
+      if (fileRef.current) fileRef.current.value = ''
+    }
+  }
+
+  const applyInvoice = (inv: ParsedInvoice) => {
+    const found: string[] = []
+    const missing: string[] = []
+    if (inv.client) { setClient(inv.client); found.push('klient') } else missing.push('klient')
+    if (inv.title) setTitle(inv.title)
+    else if (inv.number) setTitle(`Faktura ${inv.number}`)
+    if (inv.amount) { setAmount(String(inv.amount)); found.push('částka') } else missing.push('částka')
+    if (inv.issuedAt) setDate(toDateInput(inv.issuedAt))
+    if (inv.dueAt) { setDue(toDateInput(inv.dueAt)); found.push('splatnost') } else missing.push('splatnost')
+    if (inv.number) found.push('číslo faktury')
+    setStatus('invoiced')
+    setNote([
+      inv.number && `Faktura ${inv.number}`,
+      inv.clientIco && `IČO ${inv.clientIco}`,
+      inv.vatIncluded && 'částka vč. DPH',
+      inv.total && inv.amount && inv.total !== inv.amount && `s DPH ${formatCZK(inv.total)}`,
+    ].filter(Boolean).join(' · '))
+    if (found.length === 0) {
+      setInvoice({ state: 'error', msg: 'Na faktuře jsem nic nepoznal. Vyplň prosím údaje ručně.' })
+      return
+    }
+    const list = found.join(', ')
+    setInvoice({
+      state: 'done',
+      msg: `Z faktury: ${list}.${missing.length ? ` Nenašel jsem: ${missing.join(', ')}.` : ''} Zkontroluj a ulož.`,
+    })
+    navigator.vibrate?.(10)
   }
 
   const value = readAmount(amount)
@@ -150,6 +204,29 @@ export function BusinessSheet(p: Props) {
             enterKeyHint="done"
           />
           <p className="biz-hint">Napiš to jednou větou, pole níže se vyplní sama.</p>
+          {kind === 'job' && (
+            <div className="biz-invoice">
+              <input
+                ref={fileRef}
+                type="file"
+                accept="application/pdf,.pdf"
+                hidden
+                onChange={(e) => onInvoice(e.target.files?.[0])}
+              />
+              <button
+                type="button"
+                className={`biz-invoice-btn${invoice.state === 'reading' ? ' busy' : ''}`}
+                onClick={() => fileRef.current?.click()}
+                disabled={invoice.state === 'reading'}
+              >
+                <IconReceipt size={18} />
+                {invoice.state === 'reading' ? 'Čtu fakturu…' : 'Načíst z faktury (PDF)'}
+              </button>
+              {invoice.msg && invoice.state !== 'reading' && (
+                <p key={invoice.msg} className={`biz-invoice-msg ${invoice.state}`} role="status">{invoice.msg}</p>
+              )}
+            </div>
+          )}
         </>
       )}
 
