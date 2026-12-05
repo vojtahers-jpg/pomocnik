@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import type { Task, FilterView } from '../types'
+import { ALL_LISTS_ID } from '../types'
 import {
   subscribeTasks,
   createTask,
@@ -41,7 +42,7 @@ export function useTasks(uid: string | null, listId: string, filter: FilterView,
 
   const filteredTasks = tasks.filter((t) => {
     if (t.done) return false
-    if (listId !== 'today' && t.listId !== listId) return false
+    if (listId !== ALL_LISTS_ID && t.listId !== listId) return false
     if (filter === 'today')    return !!(t.dueDate && isToday(t.dueDate))
     if (filter === 'overdue')  return !!(t.dueDate && isOverdue(t.dueDate))
     if (filter === 'upcoming') return !!(t.dueDate && isUpcoming(t.dueDate))

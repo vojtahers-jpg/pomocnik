@@ -1,5 +1,5 @@
 import type { Task } from '../types'
-import { TODAY_LIST_ID } from '../types'
+import { ALL_LISTS_ID } from '../types'
 import { listLabel } from '../lib/cs'
 
 interface Props {
@@ -13,16 +13,11 @@ interface Props {
 
 export function ListSwitcher({ active, tasks, activeLists, onChange, calendarMode, onCalendarToggle }: Props) {
   const countForList = (id: string) => {
-    if (id === TODAY_LIST_ID) {
-      const now = new Date()
-      return tasks.filter(
-        (t) => !t.done && t.dueDate && new Date(t.dueDate).toDateString() === now.toDateString()
-      ).length
-    }
+    if (id === ALL_LISTS_ID) return tasks.filter((t) => !t.done).length
     return tasks.filter((t) => t.listId === id && !t.done).length
   }
 
-  const allLists = [TODAY_LIST_ID, ...activeLists]
+  const allLists = [ALL_LISTS_ID, ...activeLists]
 
   return (
     <nav className="list-switcher" aria-label="Seznamy úkolů">

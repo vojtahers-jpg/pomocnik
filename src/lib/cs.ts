@@ -3,11 +3,11 @@
  * Texty specifické pro jednu komponentu jsou přímo v ní.
  */
 
-import { TODAY_LIST_ID } from '../types'
+import { ALL_LISTS_ID } from '../types'
 
 /** Názvy vestavěných seznamů (ID zůstávají anglicky kvůli kompatibilitě dat). */
 const LIST_LABELS: Record<string, string> = {
-  [TODAY_LIST_ID]: 'Dnes',
+  [ALL_LISTS_ID]: 'Všechny',
   personal: 'Osobní',
   work: 'Práce',
   errands: 'Pochůzky',

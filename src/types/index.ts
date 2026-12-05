@@ -2,7 +2,8 @@ export type ListId = string
 
 // Built-in list IDs — always exist; 'personal'/'work'/'errands' are removable
 export const BUILTIN_LIST_IDS = ['personal', 'work', 'errands'] as const
-export const TODAY_LIST_ID = 'today'
+/** Čip „Všechny“: úkoly ze všech seznamů (dřív tu byl druhý „Dnes“). */
+export const ALL_LISTS_ID = '__all'
 
 export interface Task {
   id: string
@@ -44,7 +45,7 @@ export interface AppSettings {
   theme: 'system' | 'dark' | 'light'
   reminderLeadTime: number
   fcmToken?: string
-  activeLists?: string[] // ordered list IDs shown in ListSwitcher (excludes 'today')
+  activeLists?: string[] // ordered list IDs shown in ListSwitcher (excludes the „Všechny“ chip)
   business?: Partial<BusinessSettings>
 }
 

@@ -1,6 +1,7 @@
 import type { Task, FilterView } from '../types'
 import { TaskItem } from './TaskItem'
 import { isOverdue, isToday } from '../lib/parseCs'
+import { plural, tasksCount } from '../lib/cs'
 
 interface Props {
   tasks: Task[]
@@ -14,6 +15,9 @@ interface Props {
   onPatchNote: (id: string, note: string) => void
   onPatch?: (id: string, patch: Partial<Task>) => void
   onDoubleClick?: () => void
+  /** Kolik úkolů nemá termín – prázdné „Dnes“ na ně upozorní */
+  undatedCount?: number
+  onShowAll?: () => void
 }
 
 const EMPTY_LABELS: Record<FilterView, string> = {
@@ -23,7 +27,7 @@ const EMPTY_LABELS: Record<FilterView, string> = {
   overdue: 'Nic po termínu, skvělé'
 }
 
-export function TaskList({ tasks, filter, loading, showList, onToggleDone, onDelete, onStar, onSnooze, onPatchNote, onPatch, onDoubleClick }: Props) {
+export function TaskList({ tasks, filter, loading, showList, onToggleDone, onDelete, onStar, onSnooze, onPatchNote, onPatch, onDoubleClick, undatedCount = 0, onShowAll }: Props) {
   if (loading) {
     return (
       <div className="task-list-empty">
@@ -37,6 +41,12 @@ export function TaskList({ tasks, filter, loading, showList, onToggleDone, onDel
       <div className="task-list-empty" onDoubleClick={onDoubleClick}>
         <div className="empty-glyph">∅</div>
         <div className="empty-label">{EMPTY_LABELS[filter]}</div>
+        {filter === 'today' && undatedCount > 0 && onShowAll && (
+          <div className="empty-undated">
+            <span>{tasksCount(undatedCount)} {plural(undatedCount, 'nemá', 'nemají', 'nemá')} termín</span>
+            <button type="button" className="empty-undated-btn" onClick={onShowAll}>Ukázat</button>
+          </div>
+        )}
       </div>
     )
   }

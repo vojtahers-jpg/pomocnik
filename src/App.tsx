@@ -10,7 +10,7 @@ import { Settings } from './components/Settings'
 import { CalendarView } from './components/CalendarView'
 import { Stats } from './components/Stats'
 import type { FilterView, AppSettings, Task } from './types'
-import { BUILTIN_LIST_IDS } from './types'
+import { BUILTIN_LIST_IDS, ALL_LISTS_ID } from './types'
 import { isOverdue, isToday } from './lib/parseCs'
 import { TOAST, plural } from './lib/cs'
 import {
@@ -44,8 +44,8 @@ function Toast({ message, onDone }: { message: string; onDone: () => void }) {
 export default function App() {
   const { user, loading: authLoading, signInWithGoogle, signOut } = useAuth()
 
-  const [list, setList]               = useState<string>('today')
-  // When the default tab is 'today', default filter should also be 'today'
+  // Čip seznamu: výchozí „Všechny“; jediné „Dnes“ je spodní záložka (filter)
+  const [list, setList]               = useState<string>(ALL_LISTS_ID)
   const [filter, setFilter]           = useState<FilterView>('today')
   const [addOpen, setAddOpen]         = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -58,7 +58,7 @@ export default function App() {
   const lastTapRef = useRef<number>(0)
 
   const activeLists = settings.activeLists ?? DEFAULT_ACTIVE_LISTS
-  const activeListId = list === 'today' ? activeLists[0] ?? 'personal' : list
+  const activeListId = list === ALL_LISTS_ID ? activeLists[0] ?? 'personal' : list
 
   const { tasks, allTasks, loading, addTask, toggleDone, removeTask, toggleStar, snoozeTask, patchTask } =
     useTasks(user?.uid ?? null, list, filter, (msg) => {
@@ -204,6 +204,8 @@ export default function App() {
   const overdueCount = allTasks.filter((t) => !t.done && t.dueDate && isOverdue(t.dueDate)).length
   const openCount = allTasks.filter((t) => !t.done).length
   const todayCount = allTasks.filter((t) => !t.done && t.dueDate && isToday(t.dueDate)).length
+  // Úkoly bez termínu v aktuálním seznamu (pro prázdné „Dnes“)
+  const undatedCount = allTasks.filter((t) => !t.done && !t.dueDate && (list === ALL_LISTS_ID || t.listId === list)).length
   const starredCount = allTasks.filter((t) => !t.done && t.starred).length
 
   if (authLoading) {
@@ -331,7 +333,7 @@ export default function App() {
           active={list}
           tasks={allTasks}
           activeLists={activeLists}
-          onChange={(l) => { setList(l); setFilter(l === 'today' ? 'today' : 'all') }}
+          onChange={setList}
           calendarMode={calendarMode}
           onCalendarToggle={() => setCalendarMode((m) => !m)}
         />
@@ -351,7 +353,9 @@ export default function App() {
               tasks={tasks}
               filter={filter}
               loading={loading}
-              showList={list === 'today'}
+              showList={list === ALL_LISTS_ID}
+              undatedCount={undatedCount}
+              onShowAll={() => setFilter('all')}
               onToggleDone={handleToggleDone}
               onDelete={handleDelete}
               onStar={toggleStar}
