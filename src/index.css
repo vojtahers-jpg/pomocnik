@@ -3555,3 +3555,10 @@ html.sheet-open body {
   }
 
 }
+
+/* Popisky pod statistikami vedle sebe, při nedostatku místa pod sebou */
+.stats-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}

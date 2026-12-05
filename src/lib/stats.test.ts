@@ -25,17 +25,32 @@ describe('computeStats', () => {
     expect(s.doneMonth).toBe(4)
   })
 
-  it('sčítá minuty dnešních a zpožděných nesplněných úkolů', () => {
+  it('sčítá minuty nesplněných úkolů s dnešním termínem', () => {
     const s = computeStats([
-      task({ dueDate: day(2, 18), durationMinutes: 30 }),  // dnes
-      task({ dueDate: day(1, 9), durationMinutes: 45 }),   // včera, po termínu
+      task({ dueDate: day(2, 18), durationMinutes: 30 }),  // dnes v 18:00
+      task({ dueDate: day(2, 9), durationMinutes: 60 }),   // dnes v 9:00, čas už uplynul → pořád dnešní
+      task({ dueDate: day(1, 9), durationMinutes: 45 }),   // včera → nepočítá se
       task({ dueDate: day(2, 20) }),                        // dnes bez odhadu
       task({ dueDate: day(3, 9), durationMinutes: 60 }),   // zítra → nepočítá se
       task({ durationMinutes: 15 }),                        // bez termínu → nepočítá se
+      task({ durationMinutes: 30 }),                        // bez termínu → nepočítá se
       task({ dueDate: day(2, 8), durationMinutes: 20, done: true, completedAt: day(2, 8) }), // splněný
     ], NOW)
-    expect(s.remainingMinutes).toBe(75)
+    expect(s.remainingMinutes).toBe(90)
     expect(s.remainingCount).toBe(3)
     expect(s.withoutEstimate).toBe(1)
+    expect(s.undated).toBe(2)
+    expect(s.undatedMinutes).toBe(45)
+  })
+
+  it('přepočítá se po změně úkolu (nový odhad, splnění, smazání)', () => {
+    const a = task({ dueDate: day(2, 18) })
+    const b = task({ dueDate: day(2, 19), durationMinutes: 60 })
+    expect(computeStats([a, b], NOW).remainingMinutes).toBe(60)
+    const a2 = { ...a, durationMinutes: 30 }                       // přidán odhad
+    expect(computeStats([a2, b], NOW).remainingMinutes).toBe(90)
+    const b2 = { ...b, done: true, completedAt: day(2, 15) }       // splněno
+    expect(computeStats([a2, b2], NOW).remainingMinutes).toBe(30)
+    expect(computeStats([b2], NOW).remainingMinutes).toBe(0)       // a2 smazán
   })
 })

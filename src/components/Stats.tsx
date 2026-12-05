@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import type { Task } from '../types'
 import { computeStats } from '../lib/stats'
 import { plural } from '../lib/cs'
+import { formatMinutes } from '../lib/parseCs'
 
 interface Props {
   tasks: Task[]
@@ -15,7 +16,7 @@ function shortMinutes(total: number): { value: string; unit: string } {
   return { value: m === 0 ? String(h) : `${h}:${String(m).padStart(2, '0')}`, unit: 'h' }
 }
 
-/** Přehled na domovské obrazovce: splněné úkoly a zbývající čas na dnešek — v jedné řadě. */
+/** Přehled na domovské obrazovce: splněné úkoly a zbývající čas na úkoly s dnešním termínem — v jedné řadě. */
 export function Stats({ tasks }: Props) {
   const s = useMemo(() => computeStats(tasks), [tasks])
   const remaining = shortMinutes(s.remainingMinutes)
@@ -43,9 +44,19 @@ export function Stats({ tasks }: Props) {
           <span>zbývá dnes</span>
         </div>
       </div>
-      {s.withoutEstimate > 0 && (
+      {(s.withoutEstimate > 0 || s.undated > 0) && (
         <p className="stats-note">
-          {s.withoutEstimate} {plural(s.withoutEstimate, 'dnešní úkol je', 'dnešní úkoly jsou', 'dnešních úkolů je')} bez odhadu
+          {s.withoutEstimate > 0 && (
+            <span>
+              {s.withoutEstimate} {plural(s.withoutEstimate, 'dnešní úkol je', 'dnešní úkoly jsou', 'dnešních úkolů je')} bez odhadu
+            </span>
+          )}
+          {s.undated > 0 && (
+            <span>
+              {s.undated} {plural(s.undated, 'úkol bez termínu se nepočítá', 'úkoly bez termínu se nepočítají', 'úkolů bez termínu se nepočítá')}
+              {s.undatedMinutes > 0 && <> ({formatMinutes(s.undatedMinutes)})</>}
+            </span>
+          )}
         </p>
       )}
     </section>
