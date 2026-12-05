@@ -980,6 +980,78 @@ body {
   letter-spacing: 0.04em;
 }
 
+/* ─── Statistiky ─────────────────────────────────────────────────────────── */
+.stats {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 8px;
+  padding: 8px 16px 10px;
+}
+
+.stats-done {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  padding: 8px 4px 6px;
+  position: relative;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.stat strong {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat span {
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.stats-caption {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.stat-remaining {
+  border: 1px solid var(--accent-dim);
+  border-radius: var(--radius-md);
+  background: var(--accent-dim);
+  padding: 8px 6px;
+}
+
+.stat-remaining strong {
+  color: var(--accent);
+  font-size: 22px;
+  white-space: nowrap;
+}
+
+.stat-remaining em {
+  font-style: normal;
+  display: block;
+  opacity: 0.8;
+}
+
 /* ─── Toast ──────────────────────────────────────────────────────────────── */
 .toast-container {
   position: fixed;

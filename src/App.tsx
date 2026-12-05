@@ -8,6 +8,7 @@ import { ListSwitcher } from './components/ListSwitcher'
 import { FilterBar } from './components/FilterBar'
 import { Settings } from './components/Settings'
 import { CalendarView } from './components/CalendarView'
+import { Stats } from './components/Stats'
 import type { FilterView, AppSettings, Task } from './types'
 import { BUILTIN_LIST_IDS } from './types'
 import { isOverdue, isToday } from './lib/parseCs'
@@ -328,6 +329,9 @@ export default function App() {
             </button>
           </div>
         </header>
+
+        {/* Statistiky */}
+        {!calendarMode && <Stats tasks={allTasks} />}
 
         {/* Overdue banner */}
         {overdueCount > 0 && filter !== 'overdue' && !calendarMode && (
