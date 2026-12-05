@@ -3,7 +3,7 @@ import type { Job, Expense, Goal, JobStatus, ExpenseCategory } from '../../types
 import { JOB_STATUSES, EXPENSE_CATEGORIES } from '../../types'
 import { parseJobInput, parseExpenseInput, findAmount, JOB_STATUS_LABEL, EXPENSE_CATEGORY_LABEL, formatCZK } from '../../lib/money'
 import { toDateInput, fromDateInput } from './shared'
-import { useSheetKeyboard } from '../../hooks/useSheetKeyboard'
+import { useSheetKeyboard, useLockedSheetHeight } from '../../hooks/useSheetKeyboard'
 
 export type SheetKind = 'job' | 'expense' | 'goal' | 'deposit'
 
@@ -57,14 +57,7 @@ export function BusinessSheet(p: Props) {
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [filled, setFilled] = useState(0) // zvýší se po naplnění formuláře
 
-  // Po otevření zamknout výšku panelu: delší poznámka pak roluje uvnitř (.sheet-body)
-  // a horní okraj panelu ani seznam pod ním se neposunou. Strop dává max-height v CSS.
-  useLayoutEffect(() => {
-    const el = panelRef.current
-    if (!el) return
-    el.style.height = ''
-    if (open) el.style.height = `${el.offsetHeight}px`
-  }, [open, filled])
+  useLockedSheetHeight(panelRef, open, filled)
 
   // Naplnit formulář při otevření
   useEffect(() => {

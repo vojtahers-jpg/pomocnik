@@ -6,7 +6,7 @@ import { formatMinutes } from '../lib/parseCs'
 import { DurationPicker } from './DurationPicker'
 import { DateTimePicker } from './DateTimePicker'
 import { NoteEditor } from './NoteEditor'
-import { useSheetKeyboard } from '../hooks/useSheetKeyboard'
+import { useSheetKeyboard, useLockedSheetHeight } from '../hooks/useSheetKeyboard'
 
 interface Props {
   isOpen: boolean
@@ -42,9 +42,11 @@ export function AddTask({ isOpen, onClose, onAdd, activeList, uid, defaultRemind
   const [showNote, setShowNote]       = useState(false)
   const [noteEditorOpen, setNoteEditorOpen] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
 
   const parsed = parseTaskInput(value)
   useSheetKeyboard(isOpen)
+  useLockedSheetHeight(panelRef, isOpen)
 
   // Resolved due: manual picker takes priority over NL-parsed
   const resolvedDate = dueDate ?? parsed.dueDate
@@ -101,6 +103,7 @@ export function AddTask({ isOpen, onClose, onAdd, activeList, uid, defaultRemind
   return (
     <>
       <div
+        ref={panelRef}
         className={`add-task-panel${isOpen ? ' open' : ''}`}
         role="dialog"
         aria-modal="true"

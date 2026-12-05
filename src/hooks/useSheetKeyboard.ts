@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect, type RefObject } from 'react'
 
 /**
  * Spodní panel nad klávesnicí (hlavně iOS Safari / PWA z plochy).
@@ -42,4 +42,20 @@ export function useSheetKeyboard(open: boolean) {
       root.style.removeProperty('--sheet-vvh')
     }
   }, [open])
+}
+
+/**
+ * Po otevření zamkne výšku panelu na tu, kterou měl při otevření.
+ * Když pak při psaní něco přibude nebo zmizí (rozpoznaný termín, odhad, delší poznámka),
+ * panel se nezvětší ani nezmenší – horní okraj i pole pro text zůstanou na místě
+ * a obsah roluje uvnitř (.sheet-body). Strop výšky dál hlídá max-height v CSS (klávesnice).
+ * `key` – změna znovu změří (např. po naplnění formuláře při úpravě).
+ */
+export function useLockedSheetHeight(ref: RefObject<HTMLElement>, open: boolean, key?: unknown) {
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    el.style.height = ''
+    if (open) el.style.height = `${el.offsetHeight}px`
+  }, [ref, open, key])
 }
