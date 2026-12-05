@@ -3585,3 +3585,64 @@ html.sheet-open body {
   cursor: pointer;
 }
 .empty-undated-btn:active { transform: scale(0.97); }
+
+/* ─── Pohyb: přepínání sekcí a drobné animace akcí ─────────────────────── */
+
+/* Obsah sekce (seznam úkolů / obrazovka podnikání). Při swipu jede s prstem,
+   nová sekce přijede ze strany, kam se swipovalo (nebo podle pořadí záložky). */
+.section-pane {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.section-pane.enter-left  { animation: paneInLeft 260ms var(--ease-out); }
+.section-pane.enter-right { animation: paneInRight 260ms var(--ease-out); }
+@keyframes paneInLeft  { from { opacity: 0; transform: translateX(32px); } to { opacity: 1; transform: none; } }
+@keyframes paneInRight { from { opacity: 0; transform: translateX(-32px); } to { opacity: 1; transform: none; } }
+
+/* Aktivní záložka v tab baru krátce „poskočí“ */
+.filter-btn.active .filter-icon { animation: tabPop 340ms var(--ease-out); }
+@keyframes tabPop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.18) translateY(-2px); }
+  100% { transform: none; }
+}
+
+/* Odškrtnutí: kroužek pípne, fajfka se dokreslí, řádek pak odjede */
+.task-check.checked { animation: checkPop 320ms var(--ease-out); }
+.task-check.checked svg path {
+  stroke-dasharray: 14;
+  animation: checkDraw 260ms 60ms var(--ease-out) both;
+}
+@keyframes checkPop {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+@keyframes checkDraw { from { stroke-dashoffset: 14; } to { stroke-dashoffset: 0; } }
+
+.task-item.done-anim   { animation: taskDone 0.3s ease 0.12s forwards; }
+.task-item.delete-anim { animation: taskDelete 0.28s ease forwards; }
+
+/* Čísla ve statistikách při změně krátce poskočí (klíč = hodnota) */
+.stat strong.bump { animation: statBump 420ms var(--ease-out); }
+@keyframes statBump {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.14); color: var(--accent); }
+  100% { transform: scale(1); }
+}
+
+/* Čipy seznamů a tlačítka: jemné stlačení */
+.list-tab:active,
+.duration-chip:active,
+.empty-undated-btn:active { transform: scale(0.95); }
+
+/* Kdo má v systému „omezit pohyb“, dostane vše bez animací */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+}

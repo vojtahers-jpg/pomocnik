@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import type { Job, Expense, Goal, Task, BusinessSettings, JobStatus } from '../../types'
 import { JOB_STATUSES } from '../../types'
 import type { useBusiness } from '../../hooks/useBusiness'
@@ -9,7 +9,8 @@ import { Overview } from './Overview'
 import { JobsList } from './JobsList'
 import { ExpensesList } from './ExpensesList'
 import { GoalsList } from './GoalsList'
-import { BusinessTabBar, type BizTab } from './BusinessTabBar'
+import { BusinessTabBar, BIZ_TAB_ORDER, type BizTab } from './BusinessTabBar'
+import { useSectionSwipe } from '../../hooks/useSectionSwipe'
 import { BusinessSheet, type SheetKind, type JobDraft } from './BusinessSheet'
 
 const HIDE_KEY = 'folio_hide_amounts'
@@ -40,6 +41,8 @@ const dueReminderTime = (dueAt: number) => {
 export function BusinessMode({ biz, stats, settings, tasks, reminderListId, toast }: Props) {
   const [tab, setTabState] = useState<BizTab>(() => (localStorage.getItem(TAB_KEY) as BizTab) || 'overview')
   const setTab = (t: BizTab) => { setTabState(t); localStorage.setItem(TAB_KEY, t) }
+  const paneRef = useRef<HTMLDivElement>(null)
+  const [swipeDir, viewRef] = useSectionSwipe(paneRef, BIZ_TAB_ORDER, tab, setTab)
 
   const [hidden, setHidden] = useState(() => localStorage.getItem(HIDE_KEY) === '1')
   const toggleHidden = () => setHidden((h) => { localStorage.setItem(HIDE_KEY, h ? '0' : '1'); return !h })
@@ -159,7 +162,8 @@ export function BusinessMode({ biz, stats, settings, tasks, reminderListId, toas
 
   return (
     <>
-      <div className={`biz-view${hidden ? ' amounts-hidden' : ''}`}>
+      <div ref={viewRef} className={`biz-view${hidden ? ' amounts-hidden' : ''}`}>
+        <div key={tab} ref={paneRef} className={`section-pane${swipeDir ? ` enter-${swipeDir}` : ''}`}>
         {tab === 'overview' && (
           <Overview
             stats={stats}
@@ -186,6 +190,7 @@ export function BusinessMode({ biz, stats, settings, tasks, reminderListId, toas
             onRemoveDeposit={(gid, did) => { biz.removeDeposit(gid, did); toast('Vklad smazán') }}
           />
         )}
+        </div>
       </div>
 
       <BusinessTabBar active={tab} badge={stats.overdueCount} onChange={setTab} />

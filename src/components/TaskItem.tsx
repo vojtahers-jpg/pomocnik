@@ -34,6 +34,16 @@ export function TaskItem({ task, showList, onToggleDone, onDelete, onStar, onSno
 
   const resetTray = () => { setShowTray(false); setX(0) }
 
+  // Odškrtnutí s animací: fajfka „pípne“, řádek odjede doprava, pak se úkol opravdu splní.
+  // Vrácení hotového úkolu zpět jde hned (bez animace).
+  const complete = () => {
+    if (removing) return
+    if (task.done) { onToggleDone(task.id); return }
+    setRemoving('done')
+    navigator.vibrate?.(10)
+    setTimeout(() => onToggleDone(task.id), 420)
+  }
+
   const bind = useDrag(
     ({ movement: [mx], last, cancel, velocity: [vx] }) => {
       if (removing) { cancel(); return }
@@ -52,8 +62,7 @@ export function TaskItem({ task, showList, onToggleDone, onDelete, onStar, onSno
         const shouldAction   = mx < -SWIPE_THRESHOLD || (mx < -40 && vx > 0.5)
 
         if (shouldComplete) {
-          setRemoving('done')
-          setTimeout(() => onToggleDone(task.id), 280)
+          complete()
         } else if (shouldAction) {
           if (taskOverdue) {
             // Reveal tray with Delete + Snooze options
@@ -129,13 +138,13 @@ export function TaskItem({ task, showList, onToggleDone, onDelete, onStar, onSno
         {...bind()}
         className={`task-item${removing === 'done' ? ' done-anim' : removing === 'delete' ? ' delete-anim' : ''}`}
         style={{ transform: `translateX(${x}px)`, transition: x === 0 && !showTray ? 'transform 0.25s' : showTray ? 'transform 0.2s' : undefined }}
-        onDoubleClick={(e) => { e.stopPropagation(); onToggleDone(task.id) }}
+        onDoubleClick={(e) => { e.stopPropagation(); complete() }}
         onClick={() => { if (showTray) { resetTray(); return }; if (x === 0) setExpanded((e) => !e) }}
       >
         {/* Checkbox */}
         <div
-          className={`task-check${task.done ? ' checked' : ''}`}
-          onClick={(e) => { e.stopPropagation(); onToggleDone(task.id) }}
+          className={`task-check${task.done || removing === 'done' ? ' checked' : ''}`}
+          onClick={(e) => { e.stopPropagation(); complete() }}
         >
           <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
             <path d="M1 4L3.5 6.5L9 1" stroke="white" strokeWidth="1.5" strokeLinecap="round" />

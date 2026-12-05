@@ -25,19 +25,19 @@ export function Stats({ tasks }: Props) {
     <section className="stats" aria-label="Statistiky">
       <div className="stats-row">
         <div className="stat">
-          <strong>{s.doneToday}</strong>
+          <strong key={s.doneToday} className="bump">{s.doneToday}</strong>
           <span>splněno dnes</span>
         </div>
         <div className="stat">
-          <strong>{s.doneWeek}</strong>
+          <strong key={s.doneWeek} className="bump">{s.doneWeek}</strong>
           <span>za 7 dní</span>
         </div>
         <div className="stat">
-          <strong>{s.doneMonth}</strong>
+          <strong key={s.doneMonth} className="bump">{s.doneMonth}</strong>
           <span>za 30 dní</span>
         </div>
         <div className="stat stat-remaining">
-          <strong>
+          <strong key={s.remainingMinutes} className="bump">
             {remaining.value}
             <small>{remaining.unit}</small>
           </strong>

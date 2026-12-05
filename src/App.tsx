@@ -5,7 +5,8 @@ import { subscribeSettings, saveSettings } from './lib/firestore'
 import { TaskList } from './components/TaskList'
 import { AddTask } from './components/AddTask'
 import { ListSwitcher } from './components/ListSwitcher'
-import { FilterBar } from './components/FilterBar'
+import { FilterBar, FILTERS } from './components/FilterBar'
+import { useSectionSwipe } from './hooks/useSectionSwipe'
 import { Settings } from './components/Settings'
 import { CalendarView } from './components/CalendarView'
 import { Stats } from './components/Stats'
@@ -204,6 +205,10 @@ export default function App() {
   const overdueCount = allTasks.filter((t) => !t.done && t.dueDate && isOverdue(t.dueDate)).length
   const openCount = allTasks.filter((t) => !t.done).length
   const todayCount = allTasks.filter((t) => !t.done && t.dueDate && isToday(t.dueDate)).length
+  // Swipe mezi spodními záložkami (Vše / Dnes / Brzy / Po termínu)
+  const paneRef = useRef<HTMLDivElement>(null)
+  const [swipeDir, mainRef] = useSectionSwipe(paneRef, FILTERS, filter, setFilter, !business && !calendarMode)
+
   // Úkoly bez termínu v aktuálním seznamu (pro prázdné „Dnes“)
   const undatedCount = allTasks.filter((t) => !t.done && !t.dueDate && (list === ALL_LISTS_ID || t.listId === list)).length
   const starredCount = allTasks.filter((t) => !t.done && t.starred).length
@@ -272,7 +277,7 @@ export default function App() {
         )}
       </aside>
 
-      <main className="app-main">
+      <main className="app-main" ref={mainRef}>
         {/* Header */}
         <header className="app-header">
           <h1 className="app-logo" aria-label="Pomocník">
@@ -348,7 +353,8 @@ export default function App() {
           />
         ) : (
           <>
-            {/* Task list — double-tap empty area opens AddTask */}
+            {/* Task list — double-tap empty area opens AddTask; key = nová sekce přijede ze strany */}
+            <div key={filter} ref={paneRef} className={`section-pane${swipeDir ? ` enter-${swipeDir}` : ''}`}>
             <TaskList
               tasks={tasks}
               filter={filter}
@@ -363,6 +369,7 @@ export default function App() {
               onPatchNote={handlePatchNote}
               onPatch={patchTask}
             />
+            </div>
           </>
         )}
 

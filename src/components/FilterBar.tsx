@@ -9,7 +9,7 @@ interface Props {
   onChange: (f: FilterView) => void
 }
 
-const FILTERS: FilterView[] = ['all', 'today', 'upcoming', 'overdue']
+export const FILTERS: FilterView[] = ['all', 'today', 'upcoming', 'overdue']
 const FILTER_LABELS: Record<FilterView, string> = { all: 'Vše', today: 'Dnes', upcoming: 'Brzy', overdue: 'Po termínu' }
 const FILTER_ICONS: Record<FilterView, () => JSX.Element> = {
   all: () => <IconTray />,

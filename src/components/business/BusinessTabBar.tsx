@@ -2,6 +2,8 @@ import { IconChart, IconBriefcase, IconReceipt, IconTarget } from '../Icons'
 
 export type BizTab = 'overview' | 'jobs' | 'expenses' | 'goals'
 
+export const BIZ_TAB_ORDER: BizTab[] = ['overview', 'jobs', 'expenses', 'goals']
+
 const TABS: { id: BizTab; label: string; icon: () => JSX.Element }[] = [
   { id: 'overview', label: 'Přehled', icon: () => <IconChart /> },
   { id: 'jobs', label: 'Zakázky', icon: () => <IconBriefcase /> },

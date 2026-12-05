@@ -786,3 +786,10 @@ body,
   line-height: 1.4;
   min-height: 68px;
 }
+
+/* Řádky (zakázky, výdaje, vklady) se objeví s jemným vyjetím – i po přesunu do jiného stavu */
+.biz-row { animation: bizRowIn 280ms var(--ease-out) both; }
+@keyframes bizRowIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.biz-row:active { transform: scale(0.985); transition: transform 120ms var(--ease-out); }
+.biz-chip { transition: transform 150ms var(--ease-out); }
+.biz-chip:active { transform: scale(0.92); }
