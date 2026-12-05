@@ -73,8 +73,9 @@ export function useTasks(uid: string | null, listId: string, filter: FilterView,
       const task = tasks.find((t) => t.id === taskId)
       if (!task) return
       const nextDone = !task.done
-      setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, done: nextDone } : t)))
-      await updateTask(uid, taskId, { done: nextDone })
+      const completedAt = nextDone ? Date.now() : null
+      setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, done: nextDone, completedAt } : t)))
+      await updateTask(uid, taskId, { done: nextDone, completedAt })
 
       // If completing a recurring task, auto-create the next occurrence
       if (nextDone && task.recurring && task.dueDate) {
@@ -85,6 +86,7 @@ export function useTasks(uid: string | null, listId: string, filter: FilterView,
         void createTask(uid, {
           ...rest,
           done: false,
+          completedAt: null,
           dueDate: nextDue.getTime(),
           createdAt: Date.now(),
           updatedAt: Date.now(),

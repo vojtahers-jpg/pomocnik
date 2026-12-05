@@ -17,6 +17,8 @@ export interface Task {
   subtasks?: SubTask[]
   note?: string
   snoozedUntil?: number // unix ms — task hidden until this time
+  durationMinutes?: number | null // odhad doby trvání v minutách
+  completedAt?: number | null // unix ms — kdy byl úkol splněn (pro statistiky)
   createdAt: number
   updatedAt: number
   notifiedAt?: number
