@@ -1,7 +1,8 @@
 import { useDrag } from '@use-gesture/react'
 import { useRef, useState } from 'react'
 import type { Task } from '../types'
-import { formatDue, isOverdue, isToday } from '../lib/parseCs'
+import { formatDue, formatMinutes, isOverdue, isToday } from '../lib/parseCs'
+import { DurationPicker } from './DurationPicker'
 import { listLabel } from '../lib/cs'
 import { renderMarkdown } from '../lib/markdown'
 import { NoteEditor } from './NoteEditor'
@@ -14,13 +15,14 @@ interface Props {
   onStar: (id: string) => void
   onSnooze?: (id: string) => void
   onPatchNote?: (id: string, note: string) => void
+  onPatch?: (id: string, patch: Partial<Task>) => void
   index?: number
 }
 
 const SWIPE_THRESHOLD = 80
 const TRAY_WIDTH = 160 // enough for two action buttons
 
-export function TaskItem({ task, showList, onToggleDone, onDelete, onStar, onSnooze, onPatchNote, index = 0 }: Props) {
+export function TaskItem({ task, showList, onToggleDone, onDelete, onStar, onSnooze, onPatchNote, onPatch, index = 0 }: Props) {
   const [x, setX] = useState(0)
   const [removing, setRemoving] = useState<'done' | 'delete' | null>(null)
   const [showTray, setShowTray] = useState(false)
@@ -149,6 +151,11 @@ export function TaskItem({ task, showList, onToggleDone, onDelete, onStar, onSno
                 {formatDue(task.dueDate)}
               </span>
             )}
+            {task.durationMinutes != null && (
+              <span className="task-duration-badge" title="Odhad trvání">
+                ⏱ {formatMinutes(task.durationMinutes)}
+              </span>
+            )}
             {task.recurring && (
               <span className="task-recurring-badge">
                 {task.recurring === 'daily' ? '↻ denně' : '↻ týdně'}
@@ -179,6 +186,17 @@ export function TaskItem({ task, showList, onToggleDone, onDelete, onStar, onSno
               <span style={{ textDecoration: st.done ? 'line-through' : undefined }}>{st.text}</span>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Odhad trvání — úprava v rozbaleném úkolu */}
+      {expanded && onPatch && !task.done && (
+        <div className="task-duration-edit" onClick={(e) => e.stopPropagation()}>
+          <span className="reminder-label">Odhad trvání</span>
+          <DurationPicker
+            value={task.durationMinutes ?? null}
+            onChange={(m) => onPatch(task.id, { durationMinutes: m })}
+          />
         </div>
       )}
 

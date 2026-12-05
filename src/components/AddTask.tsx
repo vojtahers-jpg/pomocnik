@@ -2,6 +2,8 @@ import { useState, useRef, useEffect } from 'react'
 import type { Task } from '../types'
 import { parseTaskInput } from '../lib/parseCs'
 import { listLabel } from '../lib/cs'
+import { formatMinutes } from '../lib/parseCs'
+import { DurationPicker } from './DurationPicker'
 import { DateTimePicker } from './DateTimePicker'
 import { NoteEditor } from './NoteEditor'
 
@@ -30,6 +32,7 @@ export function AddTask({ isOpen, onClose, onAdd, activeList, uid, defaultRemind
   const [list, setList]               = useState<string>(activeList)
   const [dueDate, setDueDate]         = useState<Date | null>(null)
   const [reminderMins, setReminderMins] = useState<number>(-1)
+  const [duration, setDuration]       = useState<number | null>(null)
   const [reminderMode, setReminderMode] = useState<'before' | 'at'>('before')
   const [reminderAt, setReminderAt]   = useState<Date | null>(null)
   const [showReminderPicker, setShowReminderPicker] = useState(false)
@@ -62,6 +65,7 @@ export function AddTask({ isOpen, onClose, onAdd, activeList, uid, defaultRemind
       setNote('')
       setDueDate(null)
       setReminderMins(-1)
+      setDuration(null)
       setReminderMode('before')
       setReminderAt(null)
       setShowReminderPicker(false)
@@ -84,6 +88,7 @@ export function AddTask({ isOpen, onClose, onAdd, activeList, uid, defaultRemind
       reminderLeadTime: resolvedReminder ?? undefined,
       reminderAt: reminderMode === 'at' && reminderAt ? reminderAt.getTime() : undefined,
       recurring: recurring ?? undefined,
+      durationMinutes: parsed.durationMinutes ?? duration ?? undefined,
       note: note.trim() || undefined,
       createdAt: now,
       updatedAt: now,
@@ -242,6 +247,21 @@ export function AddTask({ isOpen, onClose, onAdd, activeList, uid, defaultRemind
               onChange={(d) => { setReminderAt(d); setShowReminderPicker(false) }}
               onClose={() => setShowReminderPicker(false)}
             />
+          )}
+        </div>
+
+        {/* Odhad doby trvání */}
+        <div className="duration-section">
+          <div className="reminder-row">
+            <span className="reminder-label">Odhad trvání</span>
+            {parsed.durationMinutes != null && (
+              <span style={{ fontSize: 11, color: 'var(--accent)' }}>
+                {formatMinutes(parsed.durationMinutes)} (z textu)
+              </span>
+            )}
+          </div>
+          {parsed.durationMinutes == null && (
+            <DurationPicker value={duration} onChange={setDuration} />
           )}
         </div>
 

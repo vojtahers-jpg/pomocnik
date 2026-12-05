@@ -1892,6 +1892,76 @@ body {
   margin-top: 6px;
 }
 
+/* ─── Odhad doby trvání ───────────────────────────────────────────────────── */
+.duration-section {
+  margin-top: 12px;
+}
+
+.duration-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.duration-chip,
+.duration-custom {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  min-height: 40px;
+  min-width: 52px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-2);
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.duration-chip.active,
+.duration-custom.active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.duration-custom input {
+  width: 44px;
+  background: none;
+  border: none;
+  outline: none;
+  color: inherit;
+  font: inherit;
+  font-size: 16px; /* iOS: menší písmo by při fokusu zoomovalo */
+  text-align: right;
+  -moz-appearance: textfield;
+}
+
+.duration-custom input::-webkit-outer-spin-button,
+.duration-custom input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.task-duration-edit {
+  padding: 4px 16px 12px 48px;
+}
+
+.task-duration-badge {
+  font-size: 9px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  padding: 1px 5px;
+  border: 1px solid var(--border-2);
+  border-radius: 10px;
+}
+
 .reminder-mode-toggle {
   display: flex;
   gap: 4px;

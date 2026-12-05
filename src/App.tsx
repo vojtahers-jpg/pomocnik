@@ -370,6 +370,7 @@ export default function App() {
               onStar={toggleStar}
               onSnooze={handleSnooze}
               onPatchNote={handlePatchNote}
+              onPatch={patchTask}
             />
           </>
         )}

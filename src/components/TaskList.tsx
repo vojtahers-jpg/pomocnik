@@ -12,6 +12,7 @@ interface Props {
   onStar: (id: string) => void
   onSnooze: (id: string) => void
   onPatchNote: (id: string, note: string) => void
+  onPatch?: (id: string, patch: Partial<Task>) => void
   onDoubleClick?: () => void
 }
 
@@ -22,7 +23,7 @@ const EMPTY_LABELS: Record<FilterView, string> = {
   overdue: 'Nic po termínu, skvělé'
 }
 
-export function TaskList({ tasks, filter, loading, showList, onToggleDone, onDelete, onStar, onSnooze, onPatchNote, onDoubleClick }: Props) {
+export function TaskList({ tasks, filter, loading, showList, onToggleDone, onDelete, onStar, onSnooze, onPatchNote, onPatch, onDoubleClick }: Props) {
   if (loading) {
     return (
       <div className="task-list-empty">
@@ -62,6 +63,7 @@ export function TaskList({ tasks, filter, loading, showList, onToggleDone, onDel
             onStar={onStar}
             onSnooze={onSnooze}
             onPatchNote={onPatchNote}
+            onPatch={onPatch}
             index={idx++}
           />
         ))}
