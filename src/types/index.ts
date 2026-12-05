@@ -44,4 +44,72 @@ export interface AppSettings {
   reminderLeadTime: number
   fcmToken?: string
   activeLists?: string[] // ordered list IDs shown in ListSwitcher (excludes 'today')
+  business?: Partial<BusinessSettings>
+}
+
+// ── Podnikání ───────────────────────────────────────────────────────────────
+
+export type AppMode = 'tasks' | 'business'
+
+/** Stav zakázky — pořadí odpovídá průběhu */
+export type JobStatus = 'agreed' | 'inProgress' | 'invoiced' | 'paid'
+export const JOB_STATUSES: JobStatus[] = ['agreed', 'inProgress', 'invoiced', 'paid']
+
+export interface Job {
+  id: string
+  client: string
+  title: string
+  amount: number // Kč bez DPH
+  status: JobStatus
+  date: number // unix ms — kdy byla zakázka domluvena / realizována
+  dueAt?: number | null // splatnost faktury
+  paidAt?: number | null // kdy přišla platba (pro výdělek v měsíci)
+  note?: string
+  reminderTaskId?: string | null // úkol „Zkontrolovat platbu“
+  createdAt: number
+  updatedAt: number
+}
+
+export type ExpenseCategory = 'software' | 'hardware' | 'transport' | 'marketing' | 'other'
+export const EXPENSE_CATEGORIES: ExpenseCategory[] = ['software', 'hardware', 'transport', 'marketing', 'other']
+
+export interface Expense {
+  id: string
+  title: string
+  amount: number
+  category: ExpenseCategory
+  date: number
+  createdAt: number
+  updatedAt: number
+}
+
+export interface GoalDeposit {
+  id: string
+  amount: number
+  at: number
+  note?: string
+}
+
+export interface Goal {
+  id: string
+  name: string
+  target: number
+  deadline?: number | null
+  deposits: GoalDeposit[]
+  createdAt: number
+  updatedAt: number
+}
+
+export interface BusinessSettings {
+  taxPercent: number // rezerva na daně (%)
+  monthlyTarget: number // cíl měsíčního výdělku (Kč), 0 = vypnuto
+  autoSavePercent: number // kolik % z každé zaplacené zakázky odložit
+  autoSaveGoalId?: string | null
+}
+
+export const DEFAULT_BUSINESS_SETTINGS: BusinessSettings = {
+  taxPercent: 15,
+  monthlyTarget: 0,
+  autoSavePercent: 0,
+  autoSaveGoalId: null,
 }
