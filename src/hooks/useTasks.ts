@@ -6,97 +6,25 @@ import {
   updateTask,
   deleteTask,
 } from '../lib/firestore'
-import {
-  createPostgresTask,
-  deletePostgresTask,
-  getPostgresHealth,
-  listPostgresTasks,
-  updatePostgresTask,
-} from '../lib/postgresApi'
 import { isToday, isOverdue, isUpcoming } from '../lib/parseDate'
-import type { StorageBackend } from '../types'
 
 const QUEUE_KEY = 'folio_offline_queue'
-const CACHE_PREFIX = 'folio_tasks_cache'
 
-function cacheKey(uid: string, listId: string): string {
-  return `${CACHE_PREFIX}:${uid}:${listId}`
-}
-
-function readTaskCache(uid: string, listId: string): Task[] {
-  try {
-    return JSON.parse(localStorage.getItem(cacheKey(uid, listId)) || '[]') as Task[]
-  } catch {
-    return []
-  }
-}
-
-function writeTaskCache(uid: string, listId: string, tasks: Task[]): void {
-  localStorage.setItem(cacheKey(uid, listId), JSON.stringify(tasks))
-}
-
+/**
+ * Odebírá VŠECHNY úkoly uživatele (osobní appka = malý objem dat) a seznam
+ * filtruje až na klientovi. Díky tomu mají plánovač připomínek i statistiky
+ * vždy kompletní data bez ohledu na otevřený seznam.
+ */
 export function useTasks(uid: string | null, listId: string, filter: FilterView, onError?: (msg: string) => void) {
   const [tasks, setTasks] = useState<Task[]>([])
   const [loading, setLoading] = useState(true)
-  const [backend, setBackend] = useState<StorageBackend>('checking')
 
   useEffect(() => {
     if (!uid) { setLoading(false); return }
-
-    let cancelled = false
     setLoading(true)
-
-    getPostgresHealth()
-      .then((health) => {
-        if (cancelled) return
-        setBackend(health.postgres ? 'postgres' : 'firestore')
-      })
-      .catch(() => {
-        if (!cancelled) setBackend('firestore')
-      })
-
-    return () => {
-      cancelled = true
-    }
-  }, [uid])
-
-  useEffect(() => {
-    if (!uid || backend === 'checking') return
-
-    if (backend === 'postgres') {
-      let cancelled = false
-      const queryListId = listId === 'today' ? null : listId
-      const cacheListId = queryListId ?? 'all'
-
-      const load = async () => {
-        try {
-          const nextTasks = await listPostgresTasks(uid, queryListId)
-          if (cancelled) return
-          setTasks(nextTasks)
-          writeTaskCache(uid, cacheListId, nextTasks)
-          setLoading(false)
-        } catch (e: any) {
-          if (cancelled) return
-          console.error('Postgres task load failed:', e)
-          const cached = readTaskCache(uid, cacheListId)
-          if (cached.length > 0) setTasks(cached)
-          onError?.(`Postgres sync error: ${e?.message ?? 'offline'}`)
-          setLoading(false)
-        }
-      }
-
-      setLoading(true)
-      void load()
-      const interval = window.setInterval(load, 15000)
-      return () => {
-        cancelled = true
-        window.clearInterval(interval)
-      }
-    }
 
     const unsub = subscribeTasks(
       uid,
-      listId === 'today' ? null : listId,
       (t) => { setTasks(t); setLoading(false) },
       (err) => {
         console.error('Firestore subscription error:', err)
@@ -107,14 +35,15 @@ export function useTasks(uid: string | null, listId: string, filter: FilterView,
     // Fallback: if Firestore never responds (offline, error), stop loading after 5s
     const timeout = setTimeout(() => setLoading(false), 5000)
     return () => { unsub(); clearTimeout(timeout) }
-  }, [uid, listId, backend])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [uid])
 
   const filteredTasks = tasks.filter((t) => {
     if (t.done) return false
+    if (listId !== 'today' && t.listId !== listId) return false
     if (filter === 'today')    return !!(t.dueDate && isToday(t.dueDate))
     if (filter === 'overdue')  return !!(t.dueDate && isOverdue(t.dueDate))
     if (filter === 'upcoming') return !!(t.dueDate && isUpcoming(t.dueDate))
-    // 'all' — show everything in the current list subscription
     return true
   })
 
@@ -124,22 +53,18 @@ export function useTasks(uid: string | null, listId: string, filter: FilterView,
       const tempId = `temp_${Date.now()}`
       setTasks((prev) => [{ ...task, id: tempId }, ...prev])
       try {
-        if (backend === 'postgres') {
-          const created = await createPostgresTask(uid, task)
-          setTasks((prev) => prev.map((t) => (t.id === tempId ? created : t)))
-        } else {
-          const id = await createTask(uid, task)
-          setTasks((prev) => prev.map((t) => (t.id === tempId ? { ...t, id } : t)))
-        }
+        const id = await createTask(uid, task)
+        setTasks((prev) => prev.map((t) => (t.id === tempId ? { ...t, id } : t)))
       } catch (e: any) {
         console.error('Failed to save task:', e)
         onError?.(`Save failed: ${e?.code ?? e?.message ?? 'unknown error'}`)
         const queue = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]')
-        queue.push({ backend, task })
+        queue.push({ task })
         localStorage.setItem(QUEUE_KEY, JSON.stringify(queue))
       }
     },
-    [uid, backend]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [uid]
   )
 
   const toggleDone = useCallback(
@@ -149,11 +74,7 @@ export function useTasks(uid: string | null, listId: string, filter: FilterView,
       if (!task) return
       const nextDone = !task.done
       setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, done: nextDone } : t)))
-      if (backend === 'postgres') {
-        await updatePostgresTask(uid, taskId, { done: nextDone })
-      } else {
-        await updateTask(uid, taskId, { done: nextDone })
-      }
+      await updateTask(uid, taskId, { done: nextDone })
 
       // If completing a recurring task, auto-create the next occurrence
       if (nextDone && task.recurring && task.dueDate) {
@@ -161,28 +82,25 @@ export function useTasks(uid: string | null, listId: string, filter: FilterView,
         if (task.recurring === 'daily')  nextDue.setDate(nextDue.getDate() + 1)
         if (task.recurring === 'weekly') nextDue.setDate(nextDue.getDate() + 7)
         const { id: _id, ...rest } = task
-        const nextTask = {
+        void createTask(uid, {
           ...rest,
           done: false,
           dueDate: nextDue.getTime(),
           createdAt: Date.now(),
           updatedAt: Date.now(),
-        }
-        if (backend === 'postgres') void createPostgresTask(uid, nextTask)
-        else void createTask(uid, nextTask)
+        })
       }
     },
-    [uid, tasks, backend]
+    [uid, tasks]
   )
 
   const removeTask = useCallback(
     async (taskId: string) => {
       if (!uid) return
       setTasks((prev) => prev.filter((t) => t.id !== taskId))
-      if (backend === 'postgres') await deletePostgresTask(uid, taskId)
-      else await deleteTask(uid, taskId)
+      await deleteTask(uid, taskId)
     },
-    [uid, backend]
+    [uid]
   )
 
   const toggleStar = useCallback(
@@ -192,10 +110,9 @@ export function useTasks(uid: string | null, listId: string, filter: FilterView,
       if (!task) return
       const starred = !task.starred
       setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, starred } : t)))
-      if (backend === 'postgres') await updatePostgresTask(uid, taskId, { starred })
-      else await updateTask(uid, taskId, { starred })
+      await updateTask(uid, taskId, { starred })
     },
-    [uid, tasks, backend]
+    [uid, tasks]
   )
 
   const snoozeTask = useCallback(
@@ -205,21 +122,18 @@ export function useTasks(uid: string | null, listId: string, filter: FilterView,
       setTasks((prev) =>
         prev.map((t) => (t.id === taskId ? { ...t, dueDate: snoozeUntil } : t))
       )
-      const patch = { dueDate: snoozeUntil, snoozedUntil: snoozeUntil }
-      if (backend === 'postgres') await updatePostgresTask(uid, taskId, patch)
-      else await updateTask(uid, taskId, patch)
+      await updateTask(uid, taskId, { dueDate: snoozeUntil, snoozedUntil: snoozeUntil })
     },
-    [uid, backend]
+    [uid]
   )
 
   const patchTask = useCallback(
     async (taskId: string, patch: Partial<Task>) => {
       if (!uid) return
       setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, ...patch } : t)))
-      if (backend === 'postgres') await updatePostgresTask(uid, taskId, patch)
-      else await updateTask(uid, taskId, patch)
+      await updateTask(uid, taskId, patch)
     },
-    [uid, backend]
+    [uid]
   )
 
   return {
@@ -232,6 +146,5 @@ export function useTasks(uid: string | null, listId: string, filter: FilterView,
     toggleStar,
     snoozeTask,
     patchTask,
-    backend,
   }
 }

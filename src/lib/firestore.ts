@@ -2,7 +2,6 @@ import {
   collection,
   doc,
   query,
-  where,
   orderBy,
   onSnapshot,
   setDoc,
@@ -21,7 +20,6 @@ const SETTINGS_EVENT = 'folio-local-settings'
 
 export function subscribeTasks(
   uid: string,
-  listId: string | null,
   callback: (tasks: Task[]) => void,
   onError?: (err: any) => void
 ): Unsubscribe {
@@ -31,10 +29,7 @@ export function subscribeTasks(
   }
 
   const ref = collection(db, 'users', uid, 'tasks')
-  const q =
-    listId && listId !== 'today'
-      ? query(ref, where('listId', '==', listId), orderBy('createdAt', 'desc'))
-      : query(ref, orderBy('createdAt', 'desc'))
+  const q = query(ref, orderBy('createdAt', 'desc'))
 
   return onSnapshot(
     q,

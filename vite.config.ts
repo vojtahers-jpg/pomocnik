@@ -6,11 +6,6 @@ const basePath = process.env.VITE_BASE_PATH ?? '/Folio/'
 
 export default defineConfig({
   base: basePath,
-  server: {
-    proxy: {
-      '/api': 'http://localhost:3000',
-    },
-  },
   build: {
     rollupOptions: {
       output: {

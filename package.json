@@ -5,9 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:server": "PORT=3000 node server/index.js",
     "build": "tsc -b && vite build",
-    "start": "node server/index.js",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run"
@@ -17,9 +15,7 @@
     "@types/react-dom": "^18.3.7",
     "@use-gesture/react": "^10.3.1",
     "chrono-node": "^2.9.0",
-    "express": "^5.2.1",
     "firebase": "^12.10.0",
-    "pg": "^8.22.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

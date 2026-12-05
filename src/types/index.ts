@@ -36,7 +36,6 @@ export interface AppUser {
   isAnonymous: boolean
 }
 
-export type StorageBackend = 'checking' | 'postgres' | 'firestore'
 
 export interface AppSettings {
   theme: 'dark' | 'light'

@@ -942,21 +942,6 @@ body {
   color: #a04040;
 }
 
-.storage-pill {
-  border: 1px solid var(--border-2);
-  border-radius: 999px;
-  color: var(--text-muted);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  padding: 3px 8px;
-  text-transform: uppercase;
-}
-
-.storage-pill.postgres {
-  border-color: rgba(42, 122, 74, 0.45);
-  color: var(--success);
-}
-
 /* ─── Auth Badge ──────────────────────────────────────────────────────────── */
 .auth-chip {
   display: flex;
@@ -1153,45 +1138,6 @@ body {
 
   .desktop-metric.urgent strong {
     color: #b25050;
-  }
-
-  .desktop-storage {
-    align-items: center;
-    background: transparent;
-    border: 1px solid var(--border-2);
-    border-radius: 999px;
-    color: var(--text-muted);
-    cursor: pointer;
-    display: inline-flex;
-    font-family: var(--font-mono);
-    font-size: 10px;
-    gap: 8px;
-    letter-spacing: 0.08em;
-    padding: 9px 12px;
-    text-transform: uppercase;
-    transition: border-color 0.15s, color 0.15s, background 0.15s;
-  }
-
-  .desktop-storage:hover {
-    background: var(--surface);
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-
-  .storage-dot {
-    background: var(--text-dim);
-    border-radius: 50%;
-    display: inline-block;
-    height: 7px;
-    width: 7px;
-  }
-
-  .desktop-storage.postgres .storage-dot {
-    background: var(--success);
-  }
-
-  .desktop-storage.firestore .storage-dot {
-    background: var(--accent);
   }
 
   .app-main {

@@ -52,7 +52,7 @@ export default function App() {
   const activeLists = settings.activeLists ?? DEFAULT_ACTIVE_LISTS
   const activeListId = list === 'today' ? activeLists[0] ?? 'personal' : list
 
-  const { tasks, allTasks, loading, addTask, toggleDone, removeTask, toggleStar, snoozeTask, patchTask, backend } =
+  const { tasks, allTasks, loading, addTask, toggleDone, removeTask, toggleStar, snoozeTask, patchTask } =
     useTasks(user?.uid ?? null, list, filter, (msg) => {
       const id = Date.now()
       setToasts((t) => [...t, { id, msg: `⚠️ ${msg}` }])
@@ -290,11 +290,6 @@ export default function App() {
             <strong>{overdueCount}</strong>
           </div>
         </div>
-
-        <button className={`desktop-storage ${backend}`} onClick={() => setSettingsOpen(true)}>
-          <span className="storage-dot" />
-          {backend === 'postgres' ? 'Postgres' : backend === 'firestore' ? 'Firestore' : 'Checking storage'}
-        </button>
       </aside>
 
       <main className="app-main">
@@ -413,7 +408,6 @@ export default function App() {
         onClose={() => setSettingsOpen(false)}
         user={user}
         settings={settings}
-        backend={backend}
         onSignInWithGoogle={signInWithGoogle}
         onSignOut={signOut}
         onThemeToggle={handleThemeToggle}
