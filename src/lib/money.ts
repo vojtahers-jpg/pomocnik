@@ -10,13 +10,13 @@ export function formatCZK(n: number): string {
   return `${czk.format(Math.round(n))} Kč`
 }
 
-/** Krátký tvar do úzkých buněk: 1250 → „1 250“, 125000 → „125 tis.“, 1 500 000 → „1,5 mil.“ */
+/** Krátký tvar do úzkých buněk: 1250 → „1 250“, 14000 → „14 tis.“, 1 500 000 → „1,5 mil.“ */
 export function formatShort(n: number): { value: string; unit: string } {
   const abs = Math.abs(n)
   if (abs >= 1_000_000) {
     return { value: (n / 1_000_000).toLocaleString('cs-CZ', { maximumFractionDigits: 1 }), unit: 'mil.' }
   }
-  if (abs >= 100_000) return { value: czk.format(Math.round(n / 1000)), unit: 'tis.' }
+  if (abs >= 10_000) return { value: czk.format(Math.round(n / 1000)), unit: "tis." }
   return { value: czk.format(Math.round(n)), unit: 'Kč' }
 }
 

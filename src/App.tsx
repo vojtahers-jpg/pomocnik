@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { useAuth } from './hooks/useAuth'
 import { useTasks } from './hooks/useTasks'
 import { subscribeSettings, saveSettings } from './lib/firestore'
@@ -20,7 +20,15 @@ import {
 } from './lib/scheduler'
 import { useNotifications } from './hooks/useNotifications'
 import { PushBanner } from './components/PushBanner'
-import { IconCalendar, IconSettings } from './components/Icons'
+import { IconCalendar, IconSettings, IconMoney, IconNotebook } from './components/Icons'
+import { useBusiness } from './hooks/useBusiness'
+import { computeBusinessStats } from './lib/businessStats'
+import { BusinessMode } from './components/business/BusinessMode'
+import { Money } from './components/business/shared'
+import type { AppMode } from './types'
+import { DEFAULT_BUSINESS_SETTINGS } from './types'
+
+const MODE_KEY = 'folio_mode'
 
 const DEFAULT_SETTINGS: AppSettings = { theme: 'system', reminderLeadTime: 15 }
 const DEFAULT_ACTIVE_LISTS = [...BUILTIN_LIST_IDS]
@@ -44,6 +52,8 @@ export default function App() {
   const [calendarMode, setCalendarMode] = useState(false)
   const [settings, setSettings]       = useState<AppSettings>(DEFAULT_SETTINGS)
   const [toasts, setToasts]           = useState<{ id: number; msg: string }[]>([])
+  const [mode, setMode]               = useState<AppMode>(() => (localStorage.getItem(MODE_KEY) as AppMode) || 'tasks')
+  const business = mode === 'business'
 
   const lastTapRef = useRef<number>(0)
 
@@ -62,6 +72,30 @@ export default function App() {
     const unsub = subscribeSettings(user.uid, (s) => setSettings(s))
     return unsub
   }, [user?.uid])
+
+  // Režim: úkoly ↔ podnikání (podnikání má vlastní barvy „grafit a limetka“, viz business.css)
+  useEffect(() => {
+    localStorage.setItem(MODE_KEY, mode)
+    document.documentElement.dataset.mode = mode
+  }, [mode])
+
+  const switchMode = () => {
+    setAddOpen(false)
+    setCalendarMode(false)
+    setMode((m) => (m === 'tasks' ? 'business' : 'tasks'))
+  }
+
+  // ── Podnikání ─────────────────────────────────────────────────────────────
+  const biz = useBusiness(user?.uid ?? null, (msg) => {
+    const id = Date.now()
+    setToasts((t) => [...t, { id, msg: `⚠️ ${msg}` }])
+  })
+  const bizSettings = { ...DEFAULT_BUSINESS_SETTINGS, ...settings.business }
+  const bizStats = useMemo(
+    () => computeBusinessStats(biz.jobs, biz.expenses, bizSettings),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [biz.jobs, biz.expenses, settings.business],
+  )
 
   // Theme
   useEffect(() => {
@@ -171,7 +205,7 @@ export default function App() {
     const tag = (e.target as HTMLElement).closest(
       'button, a, input, textarea, select, [role=button], .task-item, .settings-drawer, .add-task-panel'
     )
-    if (tag || addOpen || settingsOpen) return
+    if (tag || addOpen || settingsOpen || business) return
     const now = Date.now()
     if (now - lastTapRef.current < 350) {
       e.preventDefault() // prevent double-tap zoom / text selection
@@ -180,7 +214,7 @@ export default function App() {
     } else {
       lastTapRef.current = now
     }
-  }, [addOpen, settingsOpen])
+  }, [addOpen, settingsOpen, business])
 
   const handleThemeChange = async (next: AppSettings['theme']) => {
     setSettings((s) => ({ ...s, theme: next }))
@@ -220,6 +254,26 @@ export default function App() {
           </div>
         </div>
 
+        {business ? (
+        <div className="desktop-metrics">
+          <div className="desktop-metric">
+            <span>Vyděláno tento měsíc</span>
+            <strong><Money value={bizStats.earnedMonth} short /></strong>
+          </div>
+          <div className="desktop-metric">
+            <span>Čeká na platbu</span>
+            <strong><Money value={bizStats.pending} short /></strong>
+          </div>
+          <div className="desktop-metric">
+            <span>Zisk</span>
+            <strong><Money value={bizStats.profitMonth} short /></strong>
+          </div>
+          <div className="desktop-metric urgent">
+            <span>Po splatnosti</span>
+            <strong>{bizStats.overdueCount}</strong>
+          </div>
+        </div>
+        ) : (
         <div className="desktop-metrics">
           <div className="desktop-metric">
             <span>Otevřené</span>
@@ -238,6 +292,7 @@ export default function App() {
             <strong>{overdueCount}</strong>
           </div>
         </div>
+        )}
       </aside>
 
       <main className="app-main">
@@ -248,13 +303,21 @@ export default function App() {
           </h1>
           <div className="header-actions">
             <button
+              className="icon-btn mode-btn"
+              onClick={switchMode}
+              aria-label={business ? 'Přepnout na úkoly' : 'Přepnout na podnikání'}
+              title={business ? 'Úkoly' : 'Podnikání'}
+            >
+              <span key={mode} className="mode-btn-icon">{business ? <IconNotebook /> : <IconMoney />}</span>
+            </button>
+            {!business && <button
               className={`icon-btn${calendarMode ? ' active' : ''}`}
               onClick={() => setCalendarMode((m) => !m)}
               aria-label="Kalendář"
               aria-pressed={calendarMode}
             >
               <IconCalendar />
-            </button>
+            </button>}
             <button
               className={`icon-btn${settingsOpen ? ' active' : ''}`}
               onClick={() => setSettingsOpen(true)}
@@ -265,6 +328,16 @@ export default function App() {
           </div>
         </header>
 
+        {business ? (
+          <BusinessMode
+            biz={biz}
+            stats={bizStats}
+            settings={bizSettings}
+            tasks={{ all: allTasks, add: addTask, toggleDone, remove: removeTask, patch: patchTask }}
+            reminderListId={activeLists.includes('work') ? 'work' : activeListId}
+            toast={toast}
+          />
+        ) : (<>
         {/* Statistiky */}
         {!calendarMode && <Stats tasks={allTasks} />}
 
@@ -320,9 +393,11 @@ export default function App() {
           tasks={allTasks}
           onChange={(f) => { setCalendarMode(false); setFilter(f) }}
         />
+        </>)}
       </main>
 
       {/* FAB — hidden when panel open */}
+      {!business && <>
       <button
         className={`add-task-fab${addOpen ? ' open' : ''}`}
         onClick={() => setAddOpen(true)}
@@ -348,6 +423,7 @@ export default function App() {
         defaultReminderLeadTime={settings.reminderLeadTime ?? 15}
         activeLists={activeLists}
       />
+      </>}
 
       {/* Settings */}
       <Settings
@@ -359,6 +435,8 @@ export default function App() {
         onSignOut={signOut}
         onThemeChange={handleThemeChange}
         push={push}
+        biz={biz}
+        bizSettings={bizSettings}
       />
 
       {/* Toasts */}

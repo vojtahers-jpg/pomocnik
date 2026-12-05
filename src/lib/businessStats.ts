@@ -2,6 +2,7 @@ import type { Job, Expense, Goal, BusinessSettings } from '../types'
 
 const monthStart = (y: number, m: number) => new Date(y, m, 1).getTime()
 const monthShort = new Intl.DateTimeFormat('cs-CZ', { month: 'short' })
+const monthLong = new Intl.DateTimeFormat('cs-CZ', { month: 'long', year: 'numeric' })
 
 /** Kdy zakázka „vydělala“: datum platby, u starších záznamů datum zakázky. */
 export const paidTime = (j: Job) => j.paidAt ?? j.date
@@ -9,6 +10,7 @@ export const paidTime = (j: Job) => j.paidAt ?? j.date
 export interface MonthBar {
   key: string
   label: string
+  name: string // „prosinec 2026“
   income: number
   expense: number
 }
@@ -67,6 +69,7 @@ export function computeBusinessStats(
     months.push({
       key: `${d.getFullYear()}-${d.getMonth() + 1}`,
       label: monthShort.format(d).replace('.', ''),
+      name: monthLong.format(d),
       income: sum(paid.filter((j) => inRange(paidTime(j), a, b))),
       expense: sum(expenses.filter((e) => inRange(e.date, a, b))),
     })

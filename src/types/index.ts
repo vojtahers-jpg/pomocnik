@@ -22,6 +22,7 @@ export interface Task {
   createdAt: number
   updatedAt: number
   notifiedAt?: number
+  jobId?: string | null // úkol „Zkontrolovat platbu“ patří k zakázce
 }
 
 export interface SubTask {
@@ -65,7 +66,6 @@ export interface Job {
   dueAt?: number | null // splatnost faktury
   paidAt?: number | null // kdy přišla platba (pro výdělek v měsíci)
   note?: string
-  reminderTaskId?: string | null // úkol „Zkontrolovat platbu“
   createdAt: number
   updatedAt: number
 }

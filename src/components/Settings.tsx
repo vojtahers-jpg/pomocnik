@@ -5,6 +5,25 @@ import { saveSettings } from '../lib/firestore'
 import { listLabel } from '../lib/cs'
 import { scheduleTaskNotification } from '../lib/scheduler'
 import type { useNotifications } from '../hooks/useNotifications'
+import type { useBusiness } from '../hooks/useBusiness'
+import type { BusinessSettings } from '../types'
+import { toCsv } from '../lib/businessStats'
+import { JOB_STATUS_LABEL, EXPENSE_CATEGORY_LABEL } from '../lib/money'
+
+/** Uloží CSV: na iPhonu přes nabídku Sdílet (uložit do Souborů, poslat účetní), jinde stažením. */
+async function shareCsv(name: string, csv: string) {
+  const file = new File([csv], name, { type: 'text/csv' })
+  const nav = navigator as Navigator & { canShare?: (d: { files: File[] }) => boolean }
+  if (nav.canShare?.({ files: [file] })) {
+    try { await nav.share({ files: [file], title: name }); return } catch { /* zrušeno → stáhnout */ }
+  }
+  const url = URL.createObjectURL(file)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
 
 const DEFAULT_ACTIVE_LISTS = [...BUILTIN_LIST_IDS]
 
@@ -17,9 +36,32 @@ interface Props {
   onSignOut: () => void
   onThemeChange: (theme: AppSettings['theme']) => void
   push: ReturnType<typeof useNotifications>
+  biz: ReturnType<typeof useBusiness>
+  bizSettings: BusinessSettings
 }
 
-export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, onSignOut, onThemeChange, push }: Props) {
+export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, onSignOut, onThemeChange, push, biz, bizSettings }: Props) {
+  const [target, setTarget] = useState(bizSettings.monthlyTarget ? String(bizSettings.monthlyTarget) : '')
+  useEffect(() => { setTarget(bizSettings.monthlyTarget ? String(bizSettings.monthlyTarget) : '') }, [bizSettings.monthlyTarget])
+
+  const saveBiz = async (patch: Partial<BusinessSettings>) => {
+    if (!user) return
+    try { await saveSettings(user.uid, { business: { ...bizSettings, ...patch } }) }
+    catch (e) { console.error('Failed to save business settings', e) }
+  }
+
+  const exportCsv = (range: 'month' | 'year' | 'all') => {
+    const now = new Date()
+    const from = range === 'month' ? new Date(now.getFullYear(), now.getMonth(), 1).getTime()
+      : range === 'year' ? new Date(now.getFullYear(), 0, 1).getTime() : 0
+    const to = range === 'month' ? new Date(now.getFullYear(), now.getMonth() + 1, 1).getTime()
+      : range === 'year' ? new Date(now.getFullYear() + 1, 0, 1).getTime() : Infinity
+    const csv = toCsv(biz.jobs, biz.expenses, from, to, { status: JOB_STATUS_LABEL, category: EXPENSE_CATEGORY_LABEL })
+    const suffix = range === 'month' ? `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+      : range === 'year' ? String(now.getFullYear()) : 'vse'
+    shareCsv(`podnikani-${suffix}.csv`, csv)
+  }
+
   const [testState, setTestState] = useState<'idle' | 'sending' | 'sent'>('idle')
   const sendTest = () => {
     setTestState('sending')
@@ -154,6 +196,76 @@ export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, 
           </div>
         </div>
 
+        {/* Business */}
+        <div className="settings-section">
+          <div className="settings-label">Podnikání</div>
+          <div className="settings-row">
+            <span className="settings-row-label">Rezerva na daně</span>
+            <select
+              className="settings-select"
+              value={bizSettings.taxPercent}
+              onChange={(e) => saveBiz({ taxPercent: Number(e.target.value) })}
+            >
+              {[0, 10, 15, 20, 25, 30, 40].map((p) => (
+                <option key={p} value={p}>{p === 0 ? 'vypnuto' : `${p} %`}</option>
+              ))}
+            </select>
+          </div>
+          <div className="settings-row">
+            <span className="settings-row-label">Měsíční cíl výdělku</span>
+            <span className="settings-money">
+              <input
+                className="settings-list-input"
+                inputMode="numeric"
+                placeholder="0"
+                value={target}
+                onChange={(e) => setTarget(e.target.value.replace(/[^\d]/g, ''))}
+                onBlur={() => saveBiz({ monthlyTarget: Number(target) || 0 })}
+                onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+                aria-label="Měsíční cíl výdělku v Kč"
+              />
+              Kč
+            </span>
+          </div>
+          <div className="settings-row">
+            <span className="settings-row-label">Odkládat ze zakázek</span>
+            <select
+              className="settings-select"
+              value={bizSettings.autoSavePercent}
+              onChange={(e) => saveBiz({ autoSavePercent: Number(e.target.value) })}
+            >
+              {[0, 5, 10, 15, 20, 25, 30].map((p) => (
+                <option key={p} value={p}>{p === 0 ? 'nic' : `${p} %`}</option>
+              ))}
+            </select>
+          </div>
+          {bizSettings.autoSavePercent > 0 && biz.goals.length > 1 && (
+            <div className="settings-row">
+              <span className="settings-row-label">Na cíl</span>
+              <select
+                className="settings-select"
+                value={bizSettings.autoSaveGoalId ?? biz.goals[0].id}
+                onChange={(e) => saveBiz({ autoSaveGoalId: e.target.value })}
+              >
+                {biz.goals.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+              </select>
+            </div>
+          )}
+          <div className="settings-hint">
+            {bizSettings.autoSavePercent > 0
+              ? biz.goals.length
+                ? `Když označíš zakázku jako zaplacenou, ${bizSettings.autoSavePercent} % se samo vloží na cíl.`
+                : 'Nejdřív si v Cílech vytvoř cíl spoření.'
+              : 'Částky jsou bez DPH. Rezerva na daně se odečítá ze zisku v přehledu.'}
+          </div>
+          <div className="settings-label" style={{ marginTop: 14 }}>Export pro účetní (CSV)</div>
+          <div className="segmented settings-export">
+            <button className="segmented-btn" onClick={() => exportCsv('month')}>Tento měsíc</button>
+            <button className="segmented-btn" onClick={() => exportCsv('year')}>Letos</button>
+            <button className="segmented-btn" onClick={() => exportCsv('all')}>Vše</button>
+          </div>
+        </div>
+
         {/* Notifications */}
         <div className="settings-section">
           <div className="settings-label">Připomínky</div>
@@ -219,10 +331,10 @@ export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, 
           <div className="settings-label">O aplikaci</div>
           <div className="settings-row">
             <span className="settings-row-label">Folio</span>
-            <span className="settings-row-value">v0.3.0</span>
+            <span className="settings-row-value">v0.4.0</span>
           </div>
           <div className="settings-hint">
-            Osobní správce úkolů. Funguje i offline.<br/>Bez reklam, bez sledování.
+            Osobní správce úkolů a přehled podnikání. Funguje i offline.<br/>Bez reklam, bez sledování.
           </div>
           <div className="settings-signature">
             <span className="app-logo">VH<span className="logo-dot">.</span></span>

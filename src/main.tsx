@@ -1,13 +1,14 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
+import './business.css'
 import App from './App.tsx'
 import { registerSW } from 'virtual:pwa-register'
 
 // Register service worker
 const updateSW = registerSW({
   onNeedRefresh() {
-    if (confirm('New version available. Update now?')) {
+    if (confirm('Je k dispozici nová verze Folia. Aktualizovat?')) {
       updateSW(true)
     }
   },

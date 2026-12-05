@@ -79,3 +79,105 @@ export function IconSettings({ size = 20 }: IconProps) {
     </svg>
   )
 }
+
+/** Peníze – bankovka (přepnutí do podnikání) */
+export function IconMoney({ size = 20 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <rect x="2.5" y="6" width="19" height="12" rx="2.5" />
+      <circle cx="12" cy="12" r="2.6" />
+      <path d="M6 9.5v5M18 9.5v5" />
+    </svg>
+  )
+}
+
+/** Zápisník (návrat k úkolům) */
+export function IconNotebook({ size = 20 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <rect x="5" y="3" width="14" height="18" rx="2.5" />
+      <path d="M9 3v18M12 8h4M12 11.5h4" />
+    </svg>
+  )
+}
+
+/** Přehled – sloupcový graf */
+export function IconChart({ size = 24 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <path d="M4 20h16" />
+      <rect x="5.5" y="11" width="3" height="6" rx="1" />
+      <rect x="10.5" y="7" width="3" height="10" rx="1" />
+      <rect x="15.5" y="4" width="3" height="13" rx="1" />
+    </svg>
+  )
+}
+
+/** Zakázky – aktovka */
+export function IconBriefcase({ size = 24 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <rect x="3" y="7" width="18" height="13" rx="2.5" />
+      <path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18" />
+    </svg>
+  )
+}
+
+/** Výdaje – účtenka */
+export function IconReceipt({ size = 24 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21z" />
+      <path d="M9 8h6M9 11.5h6M9 15h3.5" />
+    </svg>
+  )
+}
+
+/** Cíle – terč */
+export function IconTarget({ size = 24 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="12" cy="12" r="5" />
+      <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
+/** Oko – částky viditelné */
+export function IconEye({ size = 20 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  )
+}
+
+/** Přeškrtnuté oko – částky skryté */
+export function IconEyeOff({ size = 20 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <path d="M10.6 5.6A9.6 9.6 0 0 1 12 5.5C18 5.5 21.5 12 21.5 12a17 17 0 0 1-2.9 3.8M6.3 6.9C3.9 8.6 2.5 12 2.5 12S6 18.5 12 18.5a9 9 0 0 0 4.4-1.1" />
+      <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3.5 3.5l17 17" />
+    </svg>
+  )
+}
+
+/** Plus v kroužku */
+export function IconPlus({ size = 18 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  )
+}
+
+/** Stáhnout */
+export function IconDownload({ size = 18 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" />
+    </svg>
+  )
+}
