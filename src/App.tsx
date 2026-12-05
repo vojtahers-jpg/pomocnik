@@ -17,14 +17,9 @@ import {
   scheduleTaskNotification,
   cancelTaskNotification,
   resetNotifiedStatus,
-  setWorkerConfig,
 } from './lib/scheduler'
-import { getMessagingInstance } from './lib/firebase'
-import { getToken } from 'firebase/messaging'
-
-const VAPID_KEY = import.meta.env.VITE_FIREBASE_VAPID_KEY
-const WORKER_URL = import.meta.env.VITE_WORKER_URL ?? ''
-const WORKER_API_KEY = import.meta.env.VITE_WORKER_API_KEY ?? ''
+import { useNotifications } from './hooks/useNotifications'
+import { PushBanner } from './components/PushBanner'
 
 const DEFAULT_SETTINGS: AppSettings = { theme: 'dark', reminderLeadTime: 15 }
 const DEFAULT_ACTIVE_LISTS = [...BUILTIN_LIST_IDS]
@@ -72,93 +67,41 @@ export default function App() {
     document.documentElement.setAttribute('data-theme', settings.theme)
   }, [settings.theme])
 
-  // ── FCM token + Cloudflare Worker config ──────────────────────────────────
-  // Get FCM token when notification permission is granted, then tell the
-  // scheduler about the Worker so it can schedule server-side reminders.
-  const [fcmToken, setFcmToken] = useState<string>('')
-  useEffect(() => {
-    if (typeof Notification === 'undefined') return
-    if (Notification.permission !== 'granted') return
+  // ── Push notifikace (FCM token + Cloudflare Worker) ──────────────────────
+  const push = useNotifications(user?.uid ?? null)
 
-    getMessagingInstance().then(async (messaging) => {
-      if (!messaging) return
-      try {
-        const swReg = await navigator.serviceWorker.getRegistration(import.meta.env.BASE_URL)
-        const opts = swReg
-          ? { vapidKey: VAPID_KEY, serviceWorkerRegistration: swReg }
-          : { vapidKey: VAPID_KEY }
-        const token = await getToken(messaging, opts)
-        setFcmToken(token)
-        setWorkerConfig(WORKER_URL, WORKER_API_KEY, token)
-        if (user?.uid) saveSettings(user.uid, { fcmToken: token })
-      } catch (e) {
-        console.warn('FCM token error', e)
-      }
-    })
-  // Re-run if permission changes (user grants in Settings) or user logs in
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.uid])
-
-  // ── Local notification scheduler ──────────────────────────────────────────
-  // No backend needed — schedule directly in the browser.
-  // ServiceWorkerRegistration.showNotification() works even when the tab is
-  // backgrounded (unlike `new Notification()`).
-  useEffect(() => {
-    if (typeof Notification === 'undefined') return
-
-    // Auto-request permission the first time there are tasks with reminders
-    const needsPermission = allTasks.some(
-      (t) => !t.done && (t.reminderAt || t.dueDate)
-    )
-    if (needsPermission && Notification.permission === 'default') {
-      Notification.requestPermission()
-      return
-    }
-
-    if (Notification.permission !== 'granted') return
-
+  // ── Plánování připomínek ──────────────────────────────────────────────────
+  // Každá připomínka se plánuje dvakrát: lokálně (setTimeout, když je appka
+  // otevřená) a na Cloudflare Worker (doručí push i při zavřené appce — na
+  // iOS je to jediná spolehlivá cesta, protože iOS appku na pozadí uspí).
+  // Oprávnění se zde NIKDY nežádá automaticky: iOS vyžaduje klepnutí.
+  const scheduleAll = useCallback(() => {
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return
     const leadMs = (settings.reminderLeadTime ?? 15) * 60_000
-
     for (const task of allTasks) {
       if (task.done) {
         cancelTaskNotification(task.id)
         continue
       }
-
-      // Determine notification timestamp
       let notifyAt: number | undefined
-      if (task.reminderAt) {
-        notifyAt = task.reminderAt
-      } else if (task.dueDate != null && task.reminderLeadTime != null) {
-        notifyAt = task.dueDate - task.reminderLeadTime * 60_000
-      } else if (task.dueDate != null) {
-        notifyAt = task.dueDate - leadMs
-      }
-
-      if (notifyAt != null) {
-        scheduleTaskNotification(task.id, task.text, notifyAt)
-      }
+      if (task.reminderAt) notifyAt = task.reminderAt
+      else if (task.dueDate != null && task.reminderLeadTime != null) notifyAt = task.dueDate - task.reminderLeadTime * 60_000
+      else if (task.dueDate != null) notifyAt = task.dueDate - leadMs
+      if (notifyAt != null) scheduleTaskNotification(task.id, task.text, notifyAt)
     }
   }, [allTasks, settings.reminderLeadTime])
 
-  // Re-check for missed notifications when app comes back to foreground
+  // Přeplánovat při změně úkolů a jakmile je k dispozici FCM token
+  useEffect(() => { scheduleAll() }, [scheduleAll, push.fcmToken, push.permission])
+
+  // Po návratu do popředí znovu zkontrolovat (iOS mohl zmrazit časovače)
   useEffect(() => {
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') {
-        const leadMs = (settings.reminderLeadTime ?? 15) * 60_000
-        for (const task of allTasks) {
-          if (task.done) continue
-          let notifyAt: number | undefined
-          if (task.reminderAt) notifyAt = task.reminderAt
-          else if (task.dueDate != null && task.reminderLeadTime != null) notifyAt = task.dueDate - task.reminderLeadTime * 60_000
-          else if (task.dueDate != null) notifyAt = task.dueDate - leadMs
-          if (notifyAt != null) scheduleTaskNotification(task.id, task.text, notifyAt)
-        }
-      }
-    }
+    const onVisible = () => { if (document.visibilityState === 'visible') scheduleAll() }
     document.addEventListener('visibilitychange', onVisible)
     return () => document.removeEventListener('visibilitychange', onVisible)
-  }, [allTasks, settings.reminderLeadTime])
+  }, [scheduleAll])
+
+  const hasReminderTasks = allTasks.some((t) => !t.done && (t.reminderAt || t.dueDate))
 
   // Global visual viewport tracker — sets --keyboard-height CSS variable
   // baseHeight is captured at mount (no keyboard yet) as the stable reference.
@@ -333,6 +276,9 @@ export default function App() {
         {/* Statistiky */}
         {!calendarMode && <Stats tasks={allTasks} />}
 
+        {/* Výzva k zapnutí připomínek */}
+        {hasReminderTasks && !calendarMode && <PushBanner push={push} />}
+
         {/* Overdue banner */}
         {overdueCount > 0 && filter !== 'overdue' && !calendarMode && (
           <div className="overdue-banner" onClick={() => setFilter('overdue')} style={{ cursor: 'pointer' }}>
@@ -417,6 +363,7 @@ export default function App() {
         onSignInWithGoogle={signInWithGoogle}
         onSignOut={signOut}
         onThemeToggle={handleThemeToggle}
+        push={push}
       />
 
       {/* Toasts */}

@@ -6,8 +6,11 @@
  * Required secrets:
  *   FIREBASE_CLIENT_EMAIL  — service account email
  *   FIREBASE_PRIVATE_KEY   — RSA private key PEM (-----BEGIN PRIVATE KEY-----)
- *   FIREBASE_PROJECT_ID    — e.g. folio-munimx
+ *   FIREBASE_PROJECT_ID    — ID projektu ve Firebase
  *   API_KEY                — shared secret (VITE_WORKER_API_KEY in PWA)
+ *
+ * Proměnné (wrangler.toml → [vars]):
+ *   APP_URL                — adresa appky, např. https://uzivatel.github.io/Folio/
  */
 
 export interface Env {
@@ -16,6 +19,11 @@ export interface Env {
   FIREBASE_PRIVATE_KEY: string
   FIREBASE_PROJECT_ID: string
   API_KEY: string
+  APP_URL: string
+}
+
+interface TaskMeta {
+  notifyAt: number
 }
 
 interface StoredTask {
@@ -24,15 +32,16 @@ interface StoredTask {
   fcmToken: string
 }
 
-const ALLOWED_ORIGINS = [
-  'https://munimx.github.io',
-  'http://localhost:5173',
-  'http://localhost:4173',
-]
+function allowedOrigins(env: Env): string[] {
+  const origins = ['http://localhost:5173', 'http://localhost:4173']
+  try { origins.unshift(new URL(env.APP_URL).origin) } catch { /* APP_URL nenastaveno */ }
+  return origins
+}
 
-function corsHeaders(origin: string) {
+function corsHeaders(env: Env, origin: string) {
+  const allowed = allowedOrigins(env)
   return {
-    'Access-Control-Allow-Origin': ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0],
+    'Access-Control-Allow-Origin': allowed.includes(origin) ? origin : allowed[0],
     'Access-Control-Allow-Methods': 'GET,POST,DELETE,OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
   }
@@ -120,11 +129,11 @@ async function sendFCM(env: Env, fcmToken: string, title: string, body: string):
             webpush: {
               notification: {
                 title, body,
-                icon: 'https://munimx.github.io/Folio/pwa-192x192.png',
-                badge: 'https://munimx.github.io/Folio/pwa-192x192.png',
+                icon: `${env.APP_URL}pwa-192x192.png`,
+                badge: `${env.APP_URL}badge-96x96.png`,
                 requireInteraction: true,
               },
-              fcm_options: { link: 'https://munimx.github.io/Folio/' },
+              fcm_options: { link: env.APP_URL },
             },
           },
         }),
@@ -144,16 +153,17 @@ async function sendFCM(env: Env, fcmToken: string, title: string, body: string):
 async function firedue(env: Env): Promise<void> {
   const now = Date.now()
 
-  // 1 KV list read — the ONLY operation when no tasks are scheduled.
-  // If this returns empty (app unused), we return immediately with zero
-  // token reads or writes. This is the fix for the KV write limit exhaustion:
-  // the OAuth token was being read/written every cron tick even when idle.
-  const { keys } = await env.FOLIO_KV.list({ prefix: 'task:' })
+  // 1 KV list read per tick. Čas připomínky je v metadatech klíče, takže
+  // obsah (get) čteme jen u připomínek, které jsou opravdu na řadě — i když
+  // je naplánováno hodně budoucích připomínek, zůstaneme v bezplatném limitu.
+  const { keys } = await env.FOLIO_KV.list<TaskMeta>({ prefix: 'task:' })
   if (keys.length === 0) return
 
-  // Read all task payloads, find due ones
+  const dueKeys = keys.filter((k) => k.metadata == null || k.metadata.notifyAt <= now)
+  if (dueKeys.length === 0) return
+
   const entries = await Promise.all(
-    keys.map(async (key) => {
+    dueKeys.map(async (key) => {
       const raw = await env.FOLIO_KV.get(key.name)
       if (!raw) return null
       return { key: key.name, task: JSON.parse(raw) as StoredTask }
@@ -168,7 +178,7 @@ async function firedue(env: Env): Promise<void> {
   if (due.length === 0) return
 
   await Promise.all(due.map(async ({ key, task }) => {
-    const result = await sendFCM(env, task.fcmToken, `⏰ ${task.title}`, 'Task reminder')
+    const result = await sendFCM(env, task.fcmToken, `⏰ ${task.title}`, 'Připomínka úkolu')
     if (result !== 'error') await env.FOLIO_KV.delete(key)
   }))
 }
@@ -176,9 +186,9 @@ async function firedue(env: Env): Promise<void> {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const origin = request.headers.get('Origin') ?? ''
-    const cors = corsHeaders(origin)
+    const cors = corsHeaders(env, origin)
     if (request.method === 'OPTIONS') return new Response(null, { headers: cors })
-    if (!ALLOWED_ORIGINS.includes(origin)) return new Response('Forbidden', { status: 403 })
+    if (!allowedOrigins(env).includes(origin)) return new Response('Forbidden', { status: 403 })
     const auth = request.headers.get('Authorization') ?? ''
     if (auth !== `Bearer ${env.API_KEY}`) return new Response('Unauthorized', { status: 401, headers: cors })
 
@@ -188,9 +198,13 @@ export default {
 
     if (request.method === 'POST' && url.pathname === '/api/schedule') {
       const b = await request.json() as { taskId: string; title: string; notifyAt: number; fcmToken: string }
-      if (!b.taskId || !b.notifyAt || !b.fcmToken) return new Response('Bad request', { status: 400, headers: cors })
+      if (!b.taskId || typeof b.notifyAt !== 'number' || !b.fcmToken) return new Response('Bad request', { status: 400, headers: cors })
       const ttl = Math.max(60, Math.ceil((b.notifyAt - Date.now()) / 1000) + 7 * 86400)
-      await env.FOLIO_KV.put(`task:${b.taskId}`, JSON.stringify({ title: b.title, notifyAt: b.notifyAt, fcmToken: b.fcmToken }), { expirationTtl: ttl })
+      await env.FOLIO_KV.put(
+        `task:${b.taskId}`,
+        JSON.stringify({ title: b.title, notifyAt: b.notifyAt, fcmToken: b.fcmToken }),
+        { expirationTtl: ttl, metadata: { notifyAt: b.notifyAt } satisfies TaskMeta },
+      )
       return json({ ok: true })
     }
 

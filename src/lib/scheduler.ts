@@ -56,16 +56,18 @@ export function setWorkerConfig(url: string, apiKey: string, token: string) {
 
 // ── Remote (Worker) scheduling ─────────────────────────────────────────────
 
-const MAX_WORKER_LOOKAHEAD_MS = 24 * 60 * 60 * 1000 // only register tasks due within 24h
+// Všechny budoucí připomínky se registrují hned (dřív jen ty do 24 h). Na iOS
+// appka v pozadí nic neplánuje, takže vzdálenější připomínka by se jinak
+// ztratila, pokud bys appku mezitím neotevřel.
 
 async function workerSchedule(taskId: string, title: string, notifyAtMs: number) {
   if (!workerUrl || !workerApiKey || !fcmToken) return
-  // Don't register tasks due more than 24h away — re-register on next app open
-  if (notifyAtMs - Date.now() > MAX_WORKER_LOOKAHEAD_MS) return
+  // Dočasné ID (optimistické přidání) ještě nemá stálé ID z Firestore
+  if (taskId.startsWith('temp_')) return
   // Skip KV write if we've already registered this exact notifyAt (survives page reloads)
   if (workerRegistered.get(taskId) === notifyAtMs) return
   try {
-    await fetch(`${workerUrl}/api/schedule`, {
+    const res = await fetch(`${workerUrl}/api/schedule`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -73,6 +75,10 @@ async function workerSchedule(taskId: string, title: string, notifyAtMs: number)
       },
       body: JSON.stringify({ taskId, title, notifyAt: notifyAtMs, fcmToken }),
     })
+    if (!res.ok) {
+      console.warn('Worker odmítl naplánování připomínky:', res.status)
+      return
+    }
     workerRegistered.set(taskId, notifyAtMs)
     saveWorkerRegistered(workerRegistered)
   } catch {
@@ -82,6 +88,9 @@ async function workerSchedule(taskId: string, title: string, notifyAtMs: number)
 
 async function workerCancel(taskId: string) {
   if (!workerUrl || !workerApiKey) return
+  // Rušit jen to, co jsme opravdu zaregistrovali (jinak by každý splněný úkol
+  // při každém překreslení poslal DELETE na Worker)
+  if (!workerRegistered.has(taskId)) return
   workerRegistered.delete(taskId)
   saveWorkerRegistered(workerRegistered)
   try {
@@ -95,8 +104,9 @@ async function workerCancel(taskId: string) {
 // ── Local (setTimeout) scheduling ─────────────────────────────────────────
 
 async function showLocalNotification(taskId: string, title: string, body: string) {
-  const icon = `${location.origin}/Folio/pwa-192x192.png`
-  const badge = `${location.origin}/Folio/badge-96x96.png` // monochrome for Android status bar
+  const base = `${location.origin}${import.meta.env.BASE_URL}`
+  const icon = `${base}pwa-192x192.png`
+  const badge = `${base}badge-96x96.png` // monochrome for Android status bar
   const opts: NotificationOptions = {
     body,
     icon,
@@ -104,7 +114,7 @@ async function showLocalNotification(taskId: string, title: string, body: string
     tag: `folio-${taskId}`,
     // @ts-ignore — `renotify` is valid but missing from older TS lib types
     renotify: true,
-    data: { url: `${location.origin}/Folio/` },
+    data: { url: base },
   }
 
   if ('serviceWorker' in navigator) {
@@ -140,6 +150,12 @@ export function scheduleTaskNotification(
   const timeoutId = setTimeout(async () => {
     timers.delete(taskId)
     notifiedMap.set(taskId, notifyAtMs)
+    // Časovač se opozdil (iOS uspal appku) → push z Workeru už nejspíš dorazil
+    if (Date.now() - notifyAtMs > 90_000 && workerRegistered.has(taskId)) {
+      workerRegistered.delete(taskId)
+      saveWorkerRegistered(workerRegistered)
+      return
+    }
     await showLocalNotification(taskId, taskTitle, 'Připomínka úkolu')
     // Once fired locally, cancel from Worker to avoid duplicate
     workerCancel(taskId)

@@ -79,7 +79,7 @@ self.addEventListener('notificationclick', (event) => {
     return
   }
 
-  const url = (event.notification.data as { url?: string })?.url ?? '/Folio/'
+  const url = (event.notification.data as { url?: string })?.url ?? self.registration.scope
   event.waitUntil(
     (self.clients as Clients).matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
       for (const client of clients) {

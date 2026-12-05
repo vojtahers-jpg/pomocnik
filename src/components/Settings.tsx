@@ -3,6 +3,8 @@ import type { AppSettings, AppUser } from '../types'
 import { BUILTIN_LIST_IDS } from '../types'
 import { saveSettings } from '../lib/firestore'
 import { listLabel } from '../lib/cs'
+import { scheduleTaskNotification } from '../lib/scheduler'
+import type { useNotifications } from '../hooks/useNotifications'
 
 const DEFAULT_ACTIVE_LISTS = [...BUILTIN_LIST_IDS]
 
@@ -14,16 +16,16 @@ interface Props {
   onSignInWithGoogle: () => void
   onSignOut: () => void
   onThemeToggle: () => void
+  push: ReturnType<typeof useNotifications>
 }
 
-export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, onSignOut, onThemeToggle }: Props) {
-  const [permission, setPermission] = useState<NotificationPermission>(
-    typeof Notification !== 'undefined' ? Notification.permission : 'default'
-  )
-  const requestPermission = async () => {
-    if (typeof Notification === 'undefined') return
-    const result = await Notification.requestPermission()
-    setPermission(result)
+export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, onSignOut, onThemeToggle, push }: Props) {
+  const [testState, setTestState] = useState<'idle' | 'sending' | 'sent'>('idle')
+  const sendTest = () => {
+    setTestState('sending')
+    scheduleTaskNotification(`test-${Date.now()}`, 'Zkušební připomínka z Folia', Date.now() + 2 * 60_000)
+    setTestState('sent')
+    setTimeout(() => setTestState('idle'), 10_000)
   }
   const [reminderTime, setReminderTime] = useState(settings.reminderLeadTime ?? 15)
   const [activeLists, setActiveLists]   = useState<string[]>(settings.activeLists ?? DEFAULT_ACTIVE_LISTS)
@@ -148,14 +150,45 @@ export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, 
           <div className="settings-label">Připomínky</div>
           <div className="settings-row">
             <span className="settings-row-label">Push notifikace</span>
-            {permission === 'granted' ? (
+            {push.support === 'ios-needs-home-screen' ? (
+              <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>jen z ikony na ploše</span>
+            ) : push.support !== 'supported' ? (
+              <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>nepodporováno</span>
+            ) : push.permission === 'granted' ? (
               <span style={{ fontSize: 11, color: 'var(--success)' }}>zapnuto</span>
+            ) : push.permission === 'denied' ? (
+              <span style={{ fontSize: 11, color: '#b25050' }}>zakázáno v systému</span>
             ) : (
-              <button className="settings-btn" style={{ width: 'auto', padding: '4px 12px' }} onClick={requestPermission}>
+              <button className="settings-btn" style={{ width: 'auto' }} onClick={push.requestPermission}>
                 Zapnout
               </button>
             )}
           </div>
+          {push.permission === 'granted' && (
+            <>
+              <div className="settings-row">
+                <span className="settings-row-label">Doručení při zavřené appce</span>
+                <span style={{ fontSize: 11, color: push.workerConfigured && push.fcmToken ? 'var(--success)' : '#b25050' }}>
+                  {!push.workerConfigured ? 'chybí Worker' : push.fcmToken ? 'připraveno' : 'čekám na token'}
+                </span>
+              </div>
+              {push.error && (
+                <div className="settings-hint" style={{ color: '#b25050' }}>{push.error}</div>
+              )}
+              <button
+                className="settings-btn"
+                style={{ marginTop: 8 }}
+                disabled={testState === 'sending'}
+                onClick={sendTest}
+              >
+                {testState === 'sent' ? 'Naplánováno – zavři appku a počkej' : 'Zkušební připomínka za 2 minuty'}
+              </button>
+              <div className="settings-hint">
+                Po klepnutí appku zavři (přejeď ji pryč). Do 2–4 minut by měla dorazit notifikace přes server.
+                Když dorazí, připomínky fungují i při zavřené appce.
+              </div>
+            </>
+          )}
           <div className="settings-row">
             <span className="settings-row-label">Výchozí připomenutí</span>
             <select

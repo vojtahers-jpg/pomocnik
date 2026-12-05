@@ -205,7 +205,7 @@ export function AddTask({ isOpen, onClose, onAdd, activeList, uid, defaultRemind
               value={reminderMins}
               onChange={(e) => setReminderMins(Number(e.target.value))}
             >
-              <option value={-1}>Bez připomínky</option>
+              <option value={-1}>Výchozí ({defaultReminderLeadTime} min předem)</option>
               {REMINDER_OPTIONS.filter(o => o.value !== -1).map(o => (
                 <option key={o.value} value={o.value}>
                   {resolvedDate
@@ -213,7 +213,6 @@ export function AddTask({ isOpen, onClose, onAdd, activeList, uid, defaultRemind
                     : o.label}
                 </option>
               ))}
-              <option value={defaultReminderLeadTime}>Výchozí ({defaultReminderLeadTime} min)</option>
             </select>
           )}
 
