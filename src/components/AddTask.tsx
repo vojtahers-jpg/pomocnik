@@ -150,7 +150,7 @@ export function AddTask({ isOpen, onClose, onAdd, activeList, uid, defaultRemind
               {resolvedDate.toLocaleDateString('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric' })}
               {' '}
               {resolvedDate.toLocaleTimeString('cs-CZ', { hour: 'numeric', minute: '2-digit' })}
-              <span style={{ marginLeft: 4, opacity: 0.6, fontSize: 9 }}>▾</span>
+              <span style={{ marginLeft: 4, opacity: 0.6, fontSize: 11 }}>▾</span>
             </button>
           ) : (
             <button
@@ -178,7 +178,7 @@ export function AddTask({ isOpen, onClose, onAdd, activeList, uid, defaultRemind
           <div className="reminder-row">
             <span className="reminder-label">Připomenout</span>
             {parsed.reminderLeadTime !== null ? (
-              <span style={{ fontSize: 11, color: 'var(--accent)' }}>
+              <span style={{ fontSize: 13, color: 'var(--accent)' }}>
                 {parsed.reminderLeadTime} min předem (z textu)
               </span>
             ) : (
@@ -254,7 +254,7 @@ export function AddTask({ isOpen, onClose, onAdd, activeList, uid, defaultRemind
           <div className="reminder-row">
             <span className="reminder-label">Odhad trvání</span>
             {parsed.durationMinutes != null && (
-              <span style={{ fontSize: 11, color: 'var(--accent)' }}>
+              <span style={{ fontSize: 13, color: 'var(--accent)' }}>
                 {formatMinutes(parsed.durationMinutes)} (z textu)
               </span>
             )}

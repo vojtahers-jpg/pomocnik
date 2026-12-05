@@ -78,7 +78,7 @@ export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, 
                   Přihlásit přes Google →
                 </button>
               </div>
-              <div style={{ marginTop: 6, fontSize: 11, color: 'var(--text-dim)', lineHeight: 1.5 }}>
+              <div style={{ marginTop: 6, fontSize: 13, color: 'var(--text-dim)', lineHeight: 1.5 }}>
                 Přesměruje na Google. Úkoly se pak synchronizují mezi zařízeními.
               </div>
             </div>
@@ -86,12 +86,12 @@ export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, 
             <div>
               <div className="settings-row">
                 <span className="settings-row-label">{user?.email || 'Účet Google'}</span>
-                <span style={{ fontSize: 11, color: 'var(--success)' }}>● synchronizováno</span>
+                <span style={{ fontSize: 13, color: 'var(--success)' }}>● synchronizováno</span>
               </div>
               <div style={{ marginTop: 10 }}>
                 <button
                   className="settings-btn"
-                  style={{ color: '#e07070', borderColor: 'rgba(220,80,80,0.3)' }}
+                  style={{ color: 'var(--danger)' }}
                   onClick={() => { onSignOut(); onClose() }}
                 >
                   Odhlásit se
@@ -160,13 +160,13 @@ export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, 
           <div className="settings-row">
             <span className="settings-row-label">Push notifikace</span>
             {push.support === 'ios-needs-home-screen' ? (
-              <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>jen z ikony na ploše</span>
+              <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>jen z ikony na ploše</span>
             ) : push.support !== 'supported' ? (
-              <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>nepodporováno</span>
+              <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>nepodporováno</span>
             ) : push.permission === 'granted' ? (
-              <span style={{ fontSize: 11, color: 'var(--success)' }}>zapnuto</span>
+              <span style={{ fontSize: 13, color: 'var(--success)' }}>zapnuto</span>
             ) : push.permission === 'denied' ? (
-              <span style={{ fontSize: 11, color: '#b25050' }}>zakázáno v systému</span>
+              <span style={{ fontSize: 13, color: 'var(--danger)' }}>zakázáno v systému</span>
             ) : (
               <button className="settings-btn" style={{ width: 'auto' }} onClick={push.requestPermission}>
                 Zapnout
@@ -177,12 +177,12 @@ export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, 
             <>
               <div className="settings-row">
                 <span className="settings-row-label">Doručení při zavřené appce</span>
-                <span style={{ fontSize: 11, color: push.workerConfigured && push.fcmToken ? 'var(--success)' : '#b25050' }}>
+                <span style={{ fontSize: 13, color: push.workerConfigured && push.fcmToken ? 'var(--success)' : 'var(--danger)' }}>
                   {!push.workerConfigured ? 'chybí Worker' : push.fcmToken ? 'připraveno' : 'čekám na token'}
                 </span>
               </div>
               {push.error && (
-                <div className="settings-hint" style={{ color: '#b25050' }}>{push.error}</div>
+                <div className="settings-hint" style={{ color: 'var(--danger)' }}>{push.error}</div>
               )}
               <button
                 className="settings-btn"

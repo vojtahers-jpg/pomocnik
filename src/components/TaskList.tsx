@@ -73,11 +73,11 @@ export function TaskList({ tasks, filter, loading, showList, onToggleDone, onDel
 
   return (
     <div className="task-list-scroll" onDoubleClick={onDoubleClick}>
-      {renderGroup(starred.length > 0 ? '★ s hvězdičkou' : null, starred)}
-      {renderGroup(overdue.length > 0 ? '⚠ po termínu' : null, overdue)}
-      {renderGroup(today.length > 0 ? '◎ dnes' : null, today)}
+      {renderGroup(starred.length > 0 ? 'S hvězdičkou' : null, starred)}
+      {renderGroup(overdue.length > 0 ? 'Po termínu' : null, overdue)}
+      {renderGroup(today.length > 0 ? 'Dnes' : null, today)}
       {renderGroup(null, rest)}
-      {done.length > 0 && renderGroup('✓ splněno', done)}
+      {done.length > 0 && renderGroup('Splněno', done)}
     </div>
   )
 }
