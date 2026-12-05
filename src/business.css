@@ -777,3 +777,12 @@ body,
   margin: 12px -20px 0;
   padding: 2px 20px 4px;
 }
+
+/* Poznámka u zakázky: roste s textem, ale jen uvnitř panelu (roluje .sheet-body) */
+.biz-note {
+  display: block;
+  resize: none;
+  overflow: hidden;
+  line-height: 1.4;
+  min-height: 68px;
+}

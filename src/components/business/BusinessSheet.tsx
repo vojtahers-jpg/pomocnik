@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Job, Expense, Goal, JobStatus, ExpenseCategory } from '../../types'
 import { JOB_STATUSES, EXPENSE_CATEGORIES } from '../../types'
 import { parseJobInput, parseExpenseInput, findAmount, JOB_STATUS_LABEL, EXPENSE_CATEGORY_LABEL, formatCZK } from '../../lib/money'
@@ -42,6 +42,7 @@ export function BusinessSheet(p: Props) {
   const { open, kind, onClose } = p
   const editing = (kind === 'job' && p.job) || (kind === 'expense' && p.expense) || (kind === 'goal' && p.goal) || null
   const quickRef = useRef<HTMLInputElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
   useSheetKeyboard(open)
 
   const [quick, setQuick] = useState('')
@@ -54,6 +55,16 @@ export function BusinessSheet(p: Props) {
   const [note, setNote] = useState('')
   const [category, setCategory] = useState<ExpenseCategory>('other')
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [filled, setFilled] = useState(0) // zvýší se po naplnění formuláře
+
+  // Po otevření zamknout výšku panelu: delší poznámka pak roluje uvnitř (.sheet-body)
+  // a horní okraj panelu ani seznam pod ním se neposunou. Strop dává max-height v CSS.
+  useLayoutEffect(() => {
+    const el = panelRef.current
+    if (!el) return
+    el.style.height = ''
+    if (open) el.style.height = `${el.offsetHeight}px`
+  }, [open, filled])
 
   // Naplnit formulář při otevření
   useEffect(() => {
@@ -74,6 +85,7 @@ export function BusinessSheet(p: Props) {
     } else {
       setAmount(''); setNote('')
     }
+    setFilled((n) => n + 1)
     // Rychlé zadání má fokus jen u nového záznamu
     const t = setTimeout(() => (editing || kind === 'deposit' || kind === 'goal' ? null : quickRef.current?.focus()), 300)
     return () => clearTimeout(t)
@@ -126,7 +138,7 @@ export function BusinessSheet(p: Props) {
   const onEnter = (e: React.KeyboardEvent) => { if (e.key === 'Enter') { e.preventDefault(); submit() } }
 
   return (
-    <div className={`add-task-panel biz-sheet${open ? ' open' : ''}`} role="dialog" aria-modal="true" aria-label={TITLES[kind][editing ? 1 : 0]} aria-hidden={!open}>
+    <div ref={panelRef} className={`add-task-panel biz-sheet${open ? ' open' : ''}`} role="dialog" aria-modal="true" aria-label={TITLES[kind][editing ? 1 : 0]} aria-hidden={!open}>
       <div className="panel-handle" />
       <h2 className="biz-sheet-title">
         {kind === 'deposit' && p.goal ? `Vložit na ${p.goal.name}` : TITLES[kind][editing ? 1 : 0]}
@@ -195,7 +207,7 @@ export function BusinessSheet(p: Props) {
               <label><span>Splatnost</span><input type="date" className="biz-input" value={due} onChange={(e) => setDue(e.target.value)} /></label>
             </div>
             {due && status !== 'paid' && <p className="biz-hint">Ve splatnosti ti v úkolech připomenu, ať zkontroluješ platbu.</p>}
-            <label><span>Poznámka</span><input className="biz-input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Číslo faktury, kontakt…" /></label>
+            <label><span>Poznámka</span><GrowingNote value={note} onChange={setNote} placeholder="Číslo faktury, kontakt…" /></label>
           </>
         )}
 
@@ -237,5 +249,29 @@ export function BusinessSheet(p: Props) {
         </button>
       </div>
     </div>
+  )
+}
+
+/**
+ * Víceřádková poznámka, která roste podle textu – ale jen uvnitř panelu:
+ * hlavička i tlačítka panelu stojí, roluje se obsah (.sheet-body), seznam pod panelem se nehýbe.
+ */
+function GrowingNote({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
+  const ref = useRef<HTMLTextAreaElement>(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${el.scrollHeight}px`
+  }, [value])
+  return (
+    <textarea
+      ref={ref}
+      className="biz-input biz-note"
+      rows={2}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      placeholder={placeholder}
+    />
   )
 }
