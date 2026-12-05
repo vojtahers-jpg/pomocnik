@@ -43,7 +43,9 @@ export function PushBanner({ push }: { push: Push }) {
     )
   } else if (push.support === 'supported' && push.permission === 'denied') {
     key = 'denied'
-    content = <>Notifikace jsou zakázané. Na iPhonu je povolíš v <b>Nastavení → Oznámení → Folio</b>.</>
+    content = /iPhone|iPad/.test(navigator.userAgent)
+      ? <>Notifikace jsou zakázané. Povolíš je v <b>Nastavení → Oznámení → Folio</b>.</>
+      : <>Notifikace jsou zakázané. Povol je v nastavení prohlížeče u této stránky.</>
   } else if (push.permission === 'granted' && push.error) {
     content = <>⚠️ {push.error}</>
   }
