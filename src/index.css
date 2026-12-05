@@ -3188,3 +3188,145 @@ body {
   .task-list-empty,
   .calendar-view     { order: 6; }
 }
+
+/* ═══ Bottom sheet pro přidání úkolu ═══════════════════════════════════════ */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 98;
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur) var(--ease-out);
+}
+
+.sheet-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.add-task-panel {
+  border-top: none;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--surface);
+  box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.25);
+  padding: 8px 20px calc(var(--safe-bottom) + 20px);
+  transition: transform 300ms var(--ease-out);
+}
+
+@media (min-width: 900px) {
+  .add-task-panel {
+    border-radius: var(--radius-lg);
+  }
+}
+
+.panel-handle {
+  width: 36px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--text-dim);
+  margin: 0 auto 14px;
+}
+
+.add-task-input {
+  border: none;
+  border-radius: 12px;
+  background: var(--surface-2);
+  padding: 12px 14px;
+  font-size: 17px;
+  transition: box-shadow var(--dur) var(--ease-out);
+}
+
+.add-task-input:focus {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.parsed-date {
+  border: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 15px;
+  opacity: 1;
+}
+
+.datetime-toggle {
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+.reminder-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.reminder-mode-toggle {
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.reminder-mode-btn {
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.reminder-mode-btn.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
+.reminder-select,
+.add-task-list-select,
+.reminder-at-btn,
+.note-open-btn {
+  border: none;
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.duration-chip,
+.duration-custom {
+  border: none;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.duration-chip.active,
+.duration-custom.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.add-task-submit {
+  border-radius: 999px;
+  font-size: 17px;
+  font-weight: 600;
+  min-height: 50px;
+  transition: transform var(--dur) var(--ease-out), opacity var(--dur) var(--ease-out), background var(--dur) var(--ease-out);
+}
+
+.add-task-submit:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.add-task-submit:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.add-task-submit:disabled {
+  opacity: 0.4;
+}
+
+.add-task-cancel {
+  font-size: 17px;
+  color: var(--text-muted);
+}

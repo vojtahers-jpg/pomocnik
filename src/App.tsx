@@ -332,12 +332,11 @@ export default function App() {
       </button>
 
       {/* Backdrop */}
-      {addOpen && (
-        <div
-          style={{ position: 'fixed', inset: 0, zIndex: 98 }}
-          onClick={() => setAddOpen(false)}
-        />
-      )}
+      <div
+        className={`sheet-backdrop${addOpen ? ' open' : ''}`}
+        onClick={() => setAddOpen(false)}
+        aria-hidden="true"
+      />
 
       {/* Add task panel */}
       <AddTask
