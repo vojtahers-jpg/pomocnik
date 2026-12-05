@@ -2659,6 +2659,7 @@ body {
   .overdue-banner    { order: 4; }
   .task-list-scroll,
   .task-list-empty,
+  .section-pane,     /* obal seznamu kvůli swipu – musí stát na místě seznamu */
   .calendar-view     { order: 5; flex: 1; min-height: 0; }
 
   .icon-btn {
@@ -3186,6 +3187,7 @@ body {
   .filter-bar        { order: 5; }
   .task-list-scroll,
   .task-list-empty,
+  .section-pane,
   .calendar-view     { order: 6; }
 }
 
