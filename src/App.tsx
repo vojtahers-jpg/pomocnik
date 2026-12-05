@@ -199,7 +199,7 @@ export default function App() {
   if (authLoading) {
     return (
       <div className="loading-screen">
-        <div className="loading-title">folio</div>
+        <div className="loading-title app-logo">VH<span className="logo-dot">.</span></div>
         <div className="loading-sub">načítám</div>
       </div>
     )
@@ -213,7 +213,7 @@ export default function App() {
     >
       <aside className="desktop-rail" aria-label="Přehled">
         <div>
-          <div className="desktop-kicker">folio.</div>
+          <div className="desktop-kicker app-logo">VH<span className="logo-dot">.</span></div>
           <div className="desktop-date">
             {new Intl.DateTimeFormat('cs-CZ', { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date())}
           </div>
@@ -242,21 +242,10 @@ export default function App() {
       <main className="app-main">
         {/* Header */}
         <header className="app-header">
-          <h1 className="app-title font-serif">
-            folio<span>.</span>
+          <h1 className="app-logo" aria-label="Folio">
+            VH<span className="logo-dot" aria-hidden="true">.</span>
           </h1>
           <div className="header-actions">
-            <div
-              className={`auth-chip${user && !user.isAnonymous ? ' signed-in' : ''}`}
-              onClick={() => setSettingsOpen(true)}
-              role="button"
-              tabIndex={0}
-            >
-              <span className="dot" />
-              {user && !user.isAnonymous
-                ? 'synchronizováno'
-                : `host·${user?.uid?.slice(-4) ?? '…'}`}
-            </div>
             <button
               className={`icon-btn${settingsOpen ? ' active' : ''}`}
               onClick={() => setSettingsOpen(true)}

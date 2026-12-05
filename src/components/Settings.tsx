@@ -71,6 +71,7 @@ export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, 
             <div>
               <div className="settings-row">
                 <span className="settings-row-label">Přihlášen jako host</span>
+                <span className="settings-row-value">#{user?.uid?.slice(-4) ?? '…'}</span>
               </div>
               <div style={{ marginTop: 10 }}>
                 <button className="settings-btn" onClick={onSignInWithGoogle}>
@@ -218,10 +219,14 @@ export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, 
           <div className="settings-label">O aplikaci</div>
           <div className="settings-row">
             <span className="settings-row-label">Folio</span>
-            <span style={{ fontSize: 11, color: 'var(--text-dim)', fontFamily: 'var(--font-serif)', fontStyle: 'italic' }}>v0.2.0</span>
+            <span className="settings-row-value">v0.3.0</span>
           </div>
-          <div style={{ marginTop: 8, fontSize: 11, color: 'var(--text-dim)', lineHeight: 1.6 }}>
+          <div className="settings-hint">
             Osobní správce úkolů. Funguje i offline.<br/>Bez reklam, bez sledování.
+          </div>
+          <div className="settings-signature">
+            <span className="app-logo">VH<span className="logo-dot">.</span></span>
+            <span>Vojtěch Herš</span>
           </div>
         </div>
       </div>

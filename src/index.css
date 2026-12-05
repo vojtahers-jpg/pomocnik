@@ -187,19 +187,41 @@ body {
   border-bottom: 1px solid var(--border);
 }
 
-.app-title {
-  font-family: var(--font-serif);
-  font-size: 26px;
-  font-style: italic;
-  font-weight: 400;
-  color: var(--text);
-  letter-spacing: 0;
+/* Logo jako na vojtechhers.cz: tučně, stažené proložení, tečka v akcentu */
+.app-logo {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
   line-height: 1;
+  color: var(--text);
   user-select: none;
 }
 
-.app-title span {
+.logo-dot {
   color: var(--accent);
+}
+
+.settings-row-value {
+  font-size: 15px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-signature {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 24px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-muted);
+}
+
+.settings-signature .app-logo {
+  font-size: 20px;
 }
 
 .header-actions {
@@ -2939,4 +2961,13 @@ body {
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) .segmented-btn.active { background: var(--surface); }
+}
+
+.loading-title.app-logo,
+.desktop-kicker.app-logo {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-style: normal;
+  letter-spacing: -0.03em;
+  text-transform: none;
 }
