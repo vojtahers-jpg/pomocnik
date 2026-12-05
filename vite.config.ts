@@ -2,7 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
-const basePath = process.env.VITE_BASE_PATH ?? '/Folio/'
+const basePath = process.env.VITE_BASE_PATH ?? '/pomocnik/'
 
 export default defineConfig({
   base: basePath,
@@ -32,8 +32,8 @@ export default defineConfig({
       },
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Folio – úkoly',
-        short_name: 'Folio',
+        name: 'Pomocník – úkoly a podnikání',
+        short_name: 'Pomocník',
         description: 'Osobní správce úkolů, funguje i offline',
         theme_color: '#0E0E0F',
         background_color: '#0E0E0F',

@@ -48,7 +48,7 @@ export function PushBanner({ push }: { push: Push }) {
   if (push.support === 'ios-needs-home-screen') {
     key = 'ios-home'
     title = 'Připomínky jen z plochy'
-    text = <>Na iPhonu fungují notifikace jen u aplikace přidané na plochu: <b>Sdílet</b> → <b>Přidat na plochu</b>, pak otevři Folio z ikony.</>
+    text = <>Na iPhonu fungují notifikace jen u aplikace přidané na plochu: <b>Sdílet</b> → <b>Přidat na plochu</b>, pak otevři Pomocníka z ikony.</>
   } else if (push.support === 'ios-too-old') {
     key = 'ios-old'
     title = 'Připomínky nejsou dostupné'
@@ -63,7 +63,7 @@ export function PushBanner({ push }: { push: Push }) {
     showAllow = true
     text = stillDenied
       ? isAppleMobile()
-        ? <>Systém se už znovu nezeptá. Povol je v <b>Nastavení → Oznámení → Folio</b>.</>
+        ? <>Systém se už znovu nezeptá. Povol je v <b>Nastavení → Oznámení → Pomocník</b>.</>
         : <>Prohlížeč se už znovu nezeptá. Povol je v nastavení webu (ikona vlevo od adresy).</>
       : <>Bez nich ti připomínky nepřijdou.</>
   } else if (push.permission === 'granted' && push.error) {

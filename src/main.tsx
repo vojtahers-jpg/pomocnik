@@ -8,7 +8,7 @@ import { registerSW } from 'virtual:pwa-register'
 // Register service worker
 const updateSW = registerSW({
   onNeedRefresh() {
-    if (confirm('Je k dispozici nová verze Folia. Aktualizovat?')) {
+    if (confirm('Je k dispozici nová verze Pomocníka. Aktualizovat?')) {
       updateSW(true)
     }
   },

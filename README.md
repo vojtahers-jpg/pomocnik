@@ -1,4 +1,4 @@
-# Folio – osobní úkoly (česky)
+# Pomocník – osobní úkoly a přehled podnikání
 
 Osobní PWA pro správu úkolů, celá v češtině. Funguje offline, synchronizuje se přes Firebase
 a připomínky posílá jako push notifikace i při zavřené aplikaci (i na iPhonu z ikony na ploše).
@@ -76,10 +76,10 @@ Ve stejné záložce ověř, že je **Firebase Cloud Messaging API (V1)** povole
    cd workers/notifier
    npm install
    npx wrangler login
-   npx wrangler kv namespace create FOLIO_KV
+   npx wrangler kv namespace create POMOCNIK_KV
    ```
 3. Vypsané `id` vlož do `workers/notifier/wrangler.toml` místo `SEM_VLOZ_ID_KV_NAMESPACE`
-   a v témže souboru nastav `APP_URL = "https://TVUJ-UCET.github.io/Folio/"`.
+   a v témže souboru nastav `APP_URL = "https://TVUJ-UCET.github.io/pomocnik/"`.
 4. Nastav tajné hodnoty (každý příkaz se zeptá na hodnotu):
    ```bash
    openssl rand -hex 24                         # vygeneruje náhodný API klíč, zkopíruj si ho
@@ -89,14 +89,14 @@ Ve stejné záložce ověř, že je **Firebase Cloud Messaging API (V1)** povole
    npx wrangler secret put FIREBASE_PRIVATE_KEY  # private_key z JSON (celý, včetně BEGIN/END)
    npx wrangler deploy
    ```
-5. `wrangler deploy` vypíše adresu (`https://folio-notifier.<něco>.workers.dev`) – to je `VITE_WORKER_URL`.
+5. `wrangler deploy` vypíše adresu (`https://pomocnik-notifier.<něco>.workers.dev`) – to je `VITE_WORKER_URL`.
 
 > API klíč Workeru je vidět ve zdrojovém kódu appky. Pro osobní použití to stačí –
 > Worker přijímá požadavky jen z adresy tvé appky a umí jen naplánovat/zrušit připomínku.
 
 ### 4. GitHub Pages
 
-1. Vytvoř na GitHubu repozitář **`Folio`** a nahraj do něj tento projekt (větev `main`).
+1. Vytvoř na GitHubu repozitář **`pomocnik`** a nahraj do něj tento projekt (větev `main`).
    Pokud repozitář pojmenuješ jinak, adresa i `APP_URL` se změní na `…github.io/JINY-NAZEV/`.
 2. **Settings → Pages → Source: GitHub Actions.**
 3. **Settings → Secrets and variables → Actions → New repository secret** – přidej:
@@ -114,16 +114,16 @@ Ve stejné záložce ověř, že je **Firebase Cloud Messaging API (V1)** povole
    | `VITE_WORKER_API_KEY` | API klíč z kroku 3.4 |
 
 4. **Actions → Nasazení na GitHub Pages → Run workflow** (nebo stačí push do `main`).
-   Appka poběží na `https://TVUJ-UCET.github.io/Folio/`.
+   Appka poběží na `https://TVUJ-UCET.github.io/pomocnik/`.
 
 ### 5. Přidání na plochu iPhonu
 
 Push notifikace na iPhonu vyžadují **iOS 16.4 nebo novější** a appku **otevřenou z ikony na ploše**
 (v Safari samotném notifikace nefungují).
 
-1. Otevři v **Safari** adresu `https://TVUJ-UCET.github.io/Folio/`.
+1. Otevři v **Safari** adresu `https://TVUJ-UCET.github.io/pomocnik/`.
 2. Klepni na **Sdílet** (čtvereček se šipkou) → **Přidat na plochu** → **Přidat**.
-3. Zavři Safari a otevři **Folio z ikony na ploše**.
+3. Zavři Safari a otevři **Pomocníka z ikony na ploše**.
 4. Klepni na **Zapnout připomínky** (pruh nad seznamem, nebo *Nastavení → Připomínky → Zapnout*)
    a v systémovém dotazu zvol **Povolit**.
 5. Ověř, že vše funguje: *Nastavení → Připomínky → Zkušební připomínka za 2 minuty*,
@@ -143,7 +143,7 @@ Když appku z plochy smažeš, oprávnění zmizí a musíš ho po novém přid�
 ```bash
 npm install
 cp .env.example .env.local   # doplň hodnoty z Firebase
-npm run dev                  # → http://localhost:5173/Folio/
+npm run dev                  # → http://localhost:5173/pomocnik/
 npm test                     # testy parseru a statistik
 npm run build
 ```

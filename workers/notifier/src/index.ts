@@ -1,5 +1,5 @@
 /**
- * Folio Notification Worker — FCM v1 API via service account JWT
+ * Pomocník Notification Worker — FCM v1 API via service account JWT
  *
  * Stores task reminders in KV, fires them via FCM HTTP v1 on a cron every minute.
  *
@@ -10,11 +10,11 @@
  *   API_KEY                — shared secret (VITE_WORKER_API_KEY in PWA)
  *
  * Proměnné (wrangler.toml → [vars]):
- *   APP_URL                — adresa appky, např. https://uzivatel.github.io/Folio/
+ *   APP_URL                — adresa appky, např. https://uzivatel.github.io/pomocnik/
  */
 
 export interface Env {
-  FOLIO_KV: KVNamespace
+  POMOCNIK_KV: KVNamespace
   FIREBASE_CLIENT_EMAIL: string
   FIREBASE_PRIVATE_KEY: string
   FIREBASE_PROJECT_ID: string
@@ -75,7 +75,7 @@ async function getAccessToken(env: Env): Promise<string> {
   const now = Math.floor(Date.now() / 1000)
 
   // Try KV cache — may miss due to eventual consistency, that's acceptable
-  const cached = await env.FOLIO_KV.get(TOKEN_KV_KEY, 'json') as { token: string; exp: number } | null
+  const cached = await env.POMOCNIK_KV.get(TOKEN_KV_KEY, 'json') as { token: string; exp: number } | null
   if (cached && now < cached.exp - 60) return cached.token
 
   // Cache miss — sign a new JWT and exchange for OAuth2 access token
@@ -107,7 +107,7 @@ async function getAccessToken(env: Env): Promise<string> {
 
   // Best-effort cache: write may not be visible to next invocation (KV eventual consistency)
   // but that's fine — we only reach here when there are due tasks, so extra writes are rare
-  await env.FOLIO_KV.put(TOKEN_KV_KEY, JSON.stringify({ token: access_token, exp: now + expires_in }), {
+  await env.POMOCNIK_KV.put(TOKEN_KV_KEY, JSON.stringify({ token: access_token, exp: now + expires_in }), {
     expirationTtl: expires_in - 60,
   })
 
@@ -156,7 +156,7 @@ async function firedue(env: Env): Promise<void> {
   // 1 KV list read per tick. Čas připomínky je v metadatech klíče, takže
   // obsah (get) čteme jen u připomínek, které jsou opravdu na řadě — i když
   // je naplánováno hodně budoucích připomínek, zůstaneme v bezplatném limitu.
-  const { keys } = await env.FOLIO_KV.list<TaskMeta>({ prefix: 'task:' })
+  const { keys } = await env.POMOCNIK_KV.list<TaskMeta>({ prefix: 'task:' })
   if (keys.length === 0) return
 
   const dueKeys = keys.filter((k) => k.metadata == null || k.metadata.notifyAt <= now)
@@ -164,7 +164,7 @@ async function firedue(env: Env): Promise<void> {
 
   const entries = await Promise.all(
     dueKeys.map(async (key) => {
-      const raw = await env.FOLIO_KV.get(key.name)
+      const raw = await env.POMOCNIK_KV.get(key.name)
       if (!raw) return null
       return { key: key.name, task: JSON.parse(raw) as StoredTask }
     })
@@ -179,7 +179,7 @@ async function firedue(env: Env): Promise<void> {
 
   await Promise.all(due.map(async ({ key, task }) => {
     const result = await sendFCM(env, task.fcmToken, `⏰ ${task.title}`, 'Připomínka úkolu')
-    if (result !== 'error') await env.FOLIO_KV.delete(key)
+    if (result !== 'error') await env.POMOCNIK_KV.delete(key)
   }))
 }
 
@@ -200,7 +200,7 @@ export default {
       const b = await request.json() as { taskId: string; title: string; notifyAt: number; fcmToken: string }
       if (!b.taskId || typeof b.notifyAt !== 'number' || !b.fcmToken) return new Response('Bad request', { status: 400, headers: cors })
       const ttl = Math.max(60, Math.ceil((b.notifyAt - Date.now()) / 1000) + 7 * 86400)
-      await env.FOLIO_KV.put(
+      await env.POMOCNIK_KV.put(
         `task:${b.taskId}`,
         JSON.stringify({ title: b.title, notifyAt: b.notifyAt, fcmToken: b.fcmToken }),
         { expirationTtl: ttl, metadata: { notifyAt: b.notifyAt } satisfies TaskMeta },
@@ -209,7 +209,7 @@ export default {
     }
 
     if (request.method === 'DELETE' && url.pathname.startsWith('/api/schedule/')) {
-      await env.FOLIO_KV.delete(`task:${url.pathname.replace('/api/schedule/', '')}`)
+      await env.POMOCNIK_KV.delete(`task:${url.pathname.replace('/api/schedule/', '')}`)
       return json({ ok: true })
     }
 

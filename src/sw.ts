@@ -51,9 +51,9 @@ self.addEventListener('push', (event) => {
   if (!event.data) return
   let data: { title?: string; body?: string; icon?: string; tag?: string } = {}
   try { data = event.data.json().notification ?? event.data.json() } catch {
-    data = { title: 'Folio', body: event.data.text() }
+    data = { title: 'Pomocník', body: event.data.text() }
   }
-  const title = data.title ?? 'Folio'
+  const title = data.title ?? 'Pomocník'
   const scopeUrl = new URL(self.registration.scope)
   const scopePath = scopeUrl.pathname.endsWith('/') ? scopeUrl.pathname : `${scopeUrl.pathname}/`
   const options: NotificationOptions = {

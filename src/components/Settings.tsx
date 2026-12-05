@@ -65,7 +65,7 @@ export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, 
   const [testState, setTestState] = useState<'idle' | 'sending' | 'sent'>('idle')
   const sendTest = () => {
     setTestState('sending')
-    scheduleTaskNotification(`test-${Date.now()}`, 'Zkušební připomínka z Folia', Date.now() + 2 * 60_000)
+    scheduleTaskNotification(`test-${Date.now()}`, 'Zkušební připomínka z Pomocníka', Date.now() + 2 * 60_000)
     setTestState('sent')
     setTimeout(() => setTestState('idle'), 10_000)
   }
@@ -330,7 +330,7 @@ export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, 
         <div className="settings-section">
           <div className="settings-label">O aplikaci</div>
           <div className="settings-row">
-            <span className="settings-row-label">Folio</span>
+            <span className="settings-row-label">Pomocník</span>
             <span className="settings-row-value">v0.4.0</span>
           </div>
           <div className="settings-hint">

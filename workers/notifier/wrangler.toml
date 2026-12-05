@@ -1,16 +1,16 @@
-name = "folio-notifier"
+name = "pomocnik-notifier"
 main = "src/index.ts"
 compatibility_date = "2024-09-23"
 
 # KV namespace for storing scheduled notifications
-# ID vytvoříš příkazem: npx wrangler kv namespace create FOLIO_KV
+# ID vytvoříš příkazem: npx wrangler kv namespace create POMOCNIK_KV
 [[kv_namespaces]]
-binding = "FOLIO_KV"
+binding = "POMOCNIK_KV"
 id = "SEM_VLOZ_ID_KV_NAMESPACE"
 
 [vars]
 # Adresa appky na GitHub Pages (s lomítkem na konci)
-APP_URL = "https://TVUJ-UCET.github.io/Folio/"
+APP_URL = "https://TVUJ-UCET.github.io/pomocnik/"
 
 # Cron: runs every 2 minutes — 720 invocations/day.
 # KV list operations free tier limit is 1,000/day. At 1 per tick, running every minute

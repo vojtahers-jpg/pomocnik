@@ -298,7 +298,7 @@ export default function App() {
       <main className="app-main">
         {/* Header */}
         <header className="app-header">
-          <h1 className="app-logo" aria-label="Folio">
+          <h1 className="app-logo" aria-label="Pomocník">
             VH<span className="logo-dot" aria-hidden="true">.</span>
           </h1>
           <div className="header-actions">
