@@ -812,8 +812,23 @@ body,
   line-height: 1;
   cursor: pointer;
 }
+.settings-cp-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.settings-cp-save {
+  min-height: 38px;
+  padding: 8px 18px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
+}
+.settings-cp-save.dirty { background: var(--accent); color: var(--accent-ink, #fff); }
+.settings-cp-save:disabled { cursor: default; }
 .settings-cp-add {
-  align-self: flex-start;
   border: 1px dashed var(--border-2);
   border-radius: var(--radius-sm);
   background: transparent;

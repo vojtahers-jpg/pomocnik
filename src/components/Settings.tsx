@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import type { AppSettings, AppUser } from '../types'
 import { BUILTIN_LIST_IDS } from '../types'
 import { saveSettings } from '../lib/firestore'
@@ -41,23 +41,51 @@ interface Props {
 }
 
 export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, onSignOut, onThemeChange, push, biz, bizSettings }: Props) {
-  // Checkpointy výdělku – rozepsané řádky; načtou se znovu při každém otevření nastavení
+  // Checkpointy výdělku – rozepsané řádky. Ukládají se tlačítkem „Uložit“
+  // a pro jistotu i při zavření nastavení (na iPhonu klepnutí mimo pole
+  // nemusí pole opustit, takže se na „opuštění pole“ spoléhat nedá).
   type CpDraft = { id: string; amount: string; label: string }
   const toDraft = (): CpDraft[] =>
     monthlyCheckpoints(bizSettings).map((c) => ({ id: c.id, amount: String(c.amount), label: c.label }))
   const [cps, setCps] = useState<CpDraft[]>(toDraft)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { if (isOpen) setCps(toDraft()) }, [isOpen])
+  const [cpSaved, setCpSaved] = useState(false)
+  const [cpTouched, setCpTouched] = useState(false) // uživatel v řádcích něco změnil
   const newCpId = () => Math.random().toString(36).slice(2, 10)
-  const saveCps = (list: CpDraft[]) => {
-    const checkpoints = list
-      .map((c) => ({ id: c.id === 'target' ? newCpId() : c.id, amount: Number(c.amount) || 0, label: c.label.trim() }))
-      .filter((c) => c.amount > 0)
+  const cleanCps = (list: CpDraft[]) => list
+    .map((c) => ({ id: c.id === 'target' ? newCpId() : c.id, amount: Number(c.amount) || 0, label: c.label.trim() }))
+    .filter((c) => c.amount > 0)
+  const cpKey = (list: { amount: number; label: string }[]) =>
+    JSON.stringify(list.map((c) => [c.amount, c.label]).sort((a, b) => (a[0] as number) - (b[0] as number) || String(a[1]).localeCompare(String(b[1]))))
+  const cpDirty = cpTouched && cpKey(cleanCps(cps)) !== cpKey(monthlyCheckpoints(bizSettings))
+  const saveCps = () => {
+    const checkpoints = cleanCps(cps)
     saveBiz({ checkpoints, monthlyTarget: Math.max(0, ...checkpoints.map((c) => c.amount)) })
+    setCps(checkpoints.length ? checkpoints.map((c) => ({ ...c, amount: String(c.amount) })) : [])
+    setCpSaved(true)
+    setCpTouched(false)
   }
-  const editCp = (id: string, patch: Partial<CpDraft>) => setCps((l) => l.map((c) => (c.id === id ? { ...c, ...patch } : c)))
-  const removeCp = (id: string) => { const next = cps.filter((c) => c.id !== id); setCps(next); saveCps(next) }
-  const addCp = () => setCps((l) => [...l, { id: newCpId(), amount: '', label: '' }])
+  const editCp = (id: string, patch: Partial<CpDraft>) => {
+    setCps((l) => l.map((c) => (c.id === id ? { ...c, ...patch } : c)))
+    setCpSaved(false); setCpTouched(true)
+  }
+  const removeCp = (id: string) => { setCps((l) => l.filter((c) => c.id !== id)); setCpSaved(false); setCpTouched(true) }
+  const addCp = () => { setCps((l) => [...l, { id: newCpId(), amount: '', label: '' }]); setCpSaved(false); setCpTouched(true) }
+
+  // Uložené cíle dorazily / změnily se jinde a tady se nic nerozepsalo → ukázat je
+  const savedCpKey = cpKey(monthlyCheckpoints(bizSettings))
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!cpTouched) setCps(toDraft()) }, [savedCpKey])
+
+  // Při otevření načíst uložené, při zavření uložit rozepsané
+  const pendingSave = useRef<() => void>(() => {})
+  pendingSave.current = () => { if (cpTouched && cpDirty) saveCps() }
+  const wasOpen = useRef(isOpen)
+  useEffect(() => {
+    if (isOpen && !wasOpen.current) { setCps(toDraft()); setCpSaved(false); setCpTouched(false) }
+    if (!isOpen && wasOpen.current) pendingSave.current()
+    wasOpen.current = isOpen
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen])
 
   const saveBiz = async (patch: Partial<BusinessSettings>) => {
     if (!user) return
@@ -237,7 +265,6 @@ export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, 
                     placeholder="0"
                     value={c.amount}
                     onChange={(e) => editCp(c.id, { amount: e.target.value.replace(/[^\d]/g, '') })}
-                    onBlur={() => saveCps(cps)}
                     onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
                     aria-label="Částka v Kč"
                   />
@@ -249,14 +276,22 @@ export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, 
                   value={c.label}
                   maxLength={40}
                   onChange={(e) => editCp(c.id, { label: e.target.value })}
-                  onBlur={() => saveCps(cps)}
                   onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
                   aria-label="Popis cíle"
                 />
                 <button className="settings-cp-remove" onClick={() => removeCp(c.id)} aria-label="Odebrat cíl">×</button>
               </div>
             ))}
-            <button className="settings-cp-add" onClick={addCp}>+ Přidat cíl</button>
+            <div className="settings-cp-actions">
+              <button className="settings-cp-add" onClick={addCp}>+ Přidat cíl</button>
+              <button
+                className={`settings-cp-save${cpDirty ? ' dirty' : ''}`}
+                onClick={saveCps}
+                disabled={!cpDirty}
+              >
+                {cpDirty ? 'Uložit' : cpSaved ? 'Uloženo ✓' : 'Uloženo'}
+              </button>
+            </div>
           </div>
           <div className="settings-row">
             <span className="settings-row-label">Odkládat ze zakázek</span>
