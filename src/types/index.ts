@@ -124,9 +124,17 @@ export interface Goal {
   updatedAt: number
 }
 
+/** Mezistupeň měsíčního výdělku, např. 4 000 Kč – Osobní výdaje */
+export interface EarningsCheckpoint {
+  id: string
+  amount: number
+  label: string
+}
+
 export interface BusinessSettings {
   taxPercent: number // rezerva na daně (%)
-  monthlyTarget: number // cíl měsíčního výdělku (Kč), 0 = vypnuto
+  monthlyTarget: number // cíl měsíčního výdělku (Kč), 0 = vypnuto; s checkpointy = nejvyšší z nich
+  checkpoints?: EarningsCheckpoint[] // více cílů v měsíci s popisem
   autoSavePercent: number // kolik % z každé zaplacené zakázky odložit
   autoSaveGoalId?: string | null
 }

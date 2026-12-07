@@ -7,7 +7,7 @@ import { scheduleTaskNotification } from '../lib/scheduler'
 import type { useNotifications } from '../hooks/useNotifications'
 import type { useBusiness } from '../hooks/useBusiness'
 import type { BusinessSettings } from '../types'
-import { toCsv } from '../lib/businessStats'
+import { toCsv, monthlyCheckpoints } from '../lib/businessStats'
 import { JOB_STATUS_LABEL, EXPENSE_CATEGORY_LABEL } from '../lib/money'
 
 /** Uloží CSV: na iPhonu přes nabídku Sdílet (uložit do Souborů, poslat účetní), jinde stažením. */
@@ -41,8 +41,23 @@ interface Props {
 }
 
 export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, onSignOut, onThemeChange, push, biz, bizSettings }: Props) {
-  const [target, setTarget] = useState(bizSettings.monthlyTarget ? String(bizSettings.monthlyTarget) : '')
-  useEffect(() => { setTarget(bizSettings.monthlyTarget ? String(bizSettings.monthlyTarget) : '') }, [bizSettings.monthlyTarget])
+  // Checkpointy výdělku – rozepsané řádky; načtou se znovu při každém otevření nastavení
+  type CpDraft = { id: string; amount: string; label: string }
+  const toDraft = (): CpDraft[] =>
+    monthlyCheckpoints(bizSettings).map((c) => ({ id: c.id, amount: String(c.amount), label: c.label }))
+  const [cps, setCps] = useState<CpDraft[]>(toDraft)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (isOpen) setCps(toDraft()) }, [isOpen])
+  const newCpId = () => Math.random().toString(36).slice(2, 10)
+  const saveCps = (list: CpDraft[]) => {
+    const checkpoints = list
+      .map((c) => ({ id: c.id === 'target' ? newCpId() : c.id, amount: Number(c.amount) || 0, label: c.label.trim() }))
+      .filter((c) => c.amount > 0)
+    saveBiz({ checkpoints, monthlyTarget: Math.max(0, ...checkpoints.map((c) => c.amount)) })
+  }
+  const editCp = (id: string, patch: Partial<CpDraft>) => setCps((l) => l.map((c) => (c.id === id ? { ...c, ...patch } : c)))
+  const removeCp = (id: string) => { const next = cps.filter((c) => c.id !== id); setCps(next); saveCps(next) }
+  const addCp = () => setCps((l) => [...l, { id: newCpId(), amount: '', label: '' }])
 
   const saveBiz = async (patch: Partial<BusinessSettings>) => {
     if (!user) return
@@ -211,21 +226,37 @@ export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, 
               ))}
             </select>
           </div>
-          <div className="settings-row">
-            <span className="settings-row-label">Měsíční cíl výdělku</span>
-            <span className="settings-money">
-              <input
-                className="settings-list-input"
-                inputMode="numeric"
-                placeholder="0"
-                value={target}
-                onChange={(e) => setTarget(e.target.value.replace(/[^\d]/g, ''))}
-                onBlur={() => saveBiz({ monthlyTarget: Number(target) || 0 })}
-                onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
-                aria-label="Měsíční cíl výdělku v Kč"
-              />
-              Kč
-            </span>
+          <div className="settings-cp">
+            <span className="settings-row-label">Cíle výdělku na měsíc</span>
+            {cps.map((c) => (
+              <div key={c.id} className="settings-cp-row">
+                <span className="settings-money">
+                  <input
+                    className="settings-list-input"
+                    inputMode="numeric"
+                    placeholder="0"
+                    value={c.amount}
+                    onChange={(e) => editCp(c.id, { amount: e.target.value.replace(/[^\d]/g, '') })}
+                    onBlur={() => saveCps(cps)}
+                    onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+                    aria-label="Částka v Kč"
+                  />
+                  Kč
+                </span>
+                <input
+                  className="settings-list-input settings-cp-label"
+                  placeholder="Na co, např. Osobní výdaje"
+                  value={c.label}
+                  maxLength={40}
+                  onChange={(e) => editCp(c.id, { label: e.target.value })}
+                  onBlur={() => saveCps(cps)}
+                  onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+                  aria-label="Popis cíle"
+                />
+                <button className="settings-cp-remove" onClick={() => removeCp(c.id)} aria-label="Odebrat cíl">×</button>
+              </div>
+            ))}
+            <button className="settings-cp-add" onClick={addCp}>+ Přidat cíl</button>
           </div>
           <div className="settings-row">
             <span className="settings-row-label">Odkládat ze zakázek</span>

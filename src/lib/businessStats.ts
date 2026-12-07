@@ -1,4 +1,4 @@
-import type { Job, Expense, Goal, BusinessSettings } from '../types'
+import type { Job, Expense, Goal, BusinessSettings, EarningsCheckpoint } from '../types'
 
 const monthStart = (y: number, m: number) => new Date(y, m, 1).getTime()
 const monthShort = new Intl.DateTimeFormat('cs-CZ', { month: 'short' })
@@ -102,7 +102,43 @@ export function computeBusinessStats(
     earnedYear: sum(paid.filter((j) => new Date(paidTime(j)).getFullYear() === y)),
     months,
     topClients: [...byClient.values()].sort((a, b) => b.total - a.total).slice(0, 3),
-    targetPct: settings.monthlyTarget > 0 ? Math.round((earnedMonth / settings.monthlyTarget) * 100) : null,
+    targetPct: (() => {
+      const top = monthlyCheckpoints(settings).slice(-1)[0]?.amount ?? 0
+      return top > 0 ? Math.round((earnedMonth / top) * 100) : null
+    })(),
+  }
+}
+
+// ── Checkpointy měsíčního výdělku ─────────────────────────────────────────
+
+/** Checkpointy seřazené od nejmenšího; starý jediný „měsíční cíl“ se bere jako jeden checkpoint. */
+export function monthlyCheckpoints(settings: Pick<BusinessSettings, 'monthlyTarget' | 'checkpoints'>): EarningsCheckpoint[] {
+  const list = (settings.checkpoints ?? []).filter((c) => c.amount > 0)
+  if (list.length) return [...list].sort((a, b) => a.amount - b.amount)
+  return settings.monthlyTarget > 0 ? [{ id: 'target', amount: settings.monthlyTarget, label: '' }] : []
+}
+
+export interface CheckpointState {
+  checkpoint: EarningsCheckpoint
+  reached: boolean
+  /** poloha na pruhu 0–100 (vůči nejvyššímu checkpointu) */
+  at: number
+}
+
+export function checkpointProgress(earned: number, checkpoints: EarningsCheckpoint[]) {
+  const top = checkpoints[checkpoints.length - 1]?.amount ?? 0
+  const states: CheckpointState[] = checkpoints.map((c) => ({
+    checkpoint: c,
+    reached: earned >= c.amount,
+    at: top > 0 ? (c.amount / top) * 100 : 0,
+  }))
+  const next = states.find((s) => !s.reached)?.checkpoint ?? null
+  return {
+    states,
+    pct: top > 0 ? Math.min(100, (earned / top) * 100) : 0,
+    reachedCount: states.filter((s) => s.reached).length,
+    next,
+    remaining: next ? next.amount - earned : 0,
   }
 }
 

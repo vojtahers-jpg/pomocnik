@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { BusinessStats, GoalProgress } from '../../lib/businessStats'
+import { checkpointProgress, monthlyCheckpoints } from '../../lib/businessStats'
 import type { BusinessSettings, Goal } from '../../types'
 import { Money, Ring, monthYearFmt } from './shared'
 import { IconEye, IconEyeOff } from '../Icons'
@@ -24,6 +25,8 @@ export function Overview({ stats: s, settings, goals, hidden, onToggleHidden, on
   const [sel, setSel] = useState(11)
   const max = Math.max(1, ...s.months.map((m) => Math.max(m.income, m.expense)))
   const bar = s.months[sel]
+  const cp = checkpointProgress(s.earnedMonth, monthlyCheckpoints(settings))
+  const top = cp.states[cp.states.length - 1]?.checkpoint.amount ?? 0
 
   return (
     <div className="biz-scroll">
@@ -74,18 +77,43 @@ export function Overview({ stats: s, settings, goals, hidden, onToggleHidden, on
         </button>
       )}
 
-      {/* Měsíční cíl výdělku */}
-      {s.targetPct != null && (
+      {/* Checkpointy měsíčního výdělku */}
+      {cp.states.length > 0 && (
         <div className="biz-card">
           <div className="biz-card-head">
-            <span>Cíl na tento měsíc</span>
-            <span className="biz-muted"><Money value={s.earnedMonth} /> z <Money value={settings.monthlyTarget} /></span>
+            <span>{cp.states.length > 1 ? 'Cíle na tento měsíc' : 'Cíl na tento měsíc'}</span>
+            <span className="biz-muted"><Money value={s.earnedMonth} /> z <Money value={top} /></span>
           </div>
-          <div className="biz-progress" role="progressbar" aria-valuenow={s.targetPct} aria-valuemin={0} aria-valuemax={100}>
-            <div style={{ width: `${Math.min(100, s.targetPct)}%` }} />
+          <div className="biz-cp-track">
+            <div className="biz-progress" role="progressbar" aria-valuenow={Math.round(cp.pct)} aria-valuemin={0} aria-valuemax={100}>
+              <div style={{ width: `${cp.pct}%` }} />
+            </div>
+            {cp.states.slice(0, -1).map(({ checkpoint: c, reached, at }) => (
+              <i key={c.id} className={`biz-cp-tick${reached ? ' on' : ''}`} style={{ left: `${at}%` }} aria-hidden="true" />
+            ))}
           </div>
+          {cp.states.length > 1 || cp.states[0].checkpoint.label ? (
+            <ul className="biz-cp-list">
+              {cp.states.map(({ checkpoint: c, reached }) => {
+                const isNext = cp.next?.id === c.id
+                return (
+                  <li key={c.id} className={`biz-cp${reached ? ' reached' : ''}${isNext ? ' next' : ''}`}>
+                    <span className="biz-cp-dot" aria-hidden="true">
+                      {reached && <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+                    </span>
+                    <b className="biz-cp-amount"><Money value={c.amount} /></b>
+                    <span className="biz-cp-label">{c.label || 'Cíl'}</span>
+                  </li>
+                )
+              })}
+            </ul>
+          ) : null}
           <div className="biz-muted biz-small">
-            {s.targetPct >= 100 ? 'Splněno' : <>Zbývá <Money value={settings.monthlyTarget - s.earnedMonth} /></>}
+            {!cp.next
+              ? cp.states.length > 1 ? 'Všechny cíle splněny' : 'Splněno'
+              : cp.states.length > 1
+                ? <>Splněno {cp.reachedCount} z {cp.states.length} · do „{cp.next.label || 'dalšího cíle'}“ zbývá <b className="biz-accent-text"><Money value={cp.remaining} /></b></>
+                : <>Zbývá <Money value={cp.remaining} /></>}
           </div>
         </div>
       )}

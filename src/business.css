@@ -270,6 +270,58 @@ body,
   transition: width 600ms var(--ease-out);
 }
 
+/* Checkpointy měsíčního výdělku */
+.biz-cp-track { position: relative; }
+.biz-cp-tick {
+  position: absolute;
+  top: -3px;
+  width: 3px;
+  height: 14px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--border-2);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.biz-cp-tick.on { background: var(--accent); }
+.biz-cp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.biz-cp {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  font-size: 15px;
+  color: var(--text-muted);
+}
+.biz-cp-dot {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-2);
+  color: var(--accent-ink);
+}
+.biz-cp-amount {
+  flex: none;
+  min-width: 76px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.biz-cp-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.biz-cp.reached { color: var(--text); }
+.biz-cp.reached .biz-cp-dot { background: var(--accent); border-color: var(--accent); }
+.biz-cp.reached .biz-cp-label { color: var(--text-muted); }
+.biz-cp.next { color: var(--text); }
+.biz-cp.next .biz-cp-dot { border-color: var(--accent); }
+
 /* Graf */
 .biz-legend {
   display: inline-flex;
@@ -733,6 +785,44 @@ body,
   padding: 0 10px;
   font: inherit;
   font-size: 16px;
+}
+/* Cíle výdělku na měsíc (checkpointy) */
+.settings-cp {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 0;
+}
+.settings-cp-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.settings-cp-row .settings-money input { width: 96px; }
+.settings-cp-label { min-width: 0; font-family: inherit; min-height: 36px; font-size: 16px; }
+.settings-cp-remove {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.settings-cp-add {
+  align-self: flex-start;
+  border: 1px dashed var(--border-2);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--accent-text, var(--accent));
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  padding: 8px 12px;
+  cursor: pointer;
 }
 .settings-export {
   display: flex;

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { computeBusinessStats, goalProgress, toCsv } from './businessStats'
+import { computeBusinessStats, goalProgress, toCsv, monthlyCheckpoints, checkpointProgress } from './businessStats'
 import type { Job, Expense, Goal } from '../types'
 import { DEFAULT_BUSINESS_SETTINGS } from '../types'
 
@@ -81,5 +81,30 @@ describe('toCsv', () => {
     expect(csv.startsWith('﻿')).toBe(true)
     expect(csv).toContain('Zakázka;2026-12-01;Novák;Web;10000;Zaplaceno;;2026-12-02')
     expect(csv).toContain('Výdaj;2026-12-03;Software;Figma;-1000')
+  })
+})
+
+describe('checkpointy výdělku', () => {
+  const cps = [
+    { id: 'b', amount: 6000, label: '2k auto' },
+    { id: 'a', amount: 4000, label: 'Osobní výdaje' },
+    { id: 'c', amount: 10000, label: 'Rezerva' },
+  ]
+  it('řadí od nejmenšího a bere starý cíl jako jeden checkpoint', () => {
+    expect(monthlyCheckpoints({ monthlyTarget: 0, checkpoints: cps }).map((c) => c.amount)).toEqual([4000, 6000, 10000])
+    expect(monthlyCheckpoints({ monthlyTarget: 5000 })).toEqual([{ id: 'target', amount: 5000, label: '' }])
+    expect(monthlyCheckpoints({ monthlyTarget: 0, checkpoints: [] })).toEqual([])
+  })
+  it('počítá splněné, další a zbývající částku', () => {
+    const p = checkpointProgress(5000, monthlyCheckpoints({ monthlyTarget: 0, checkpoints: cps }))
+    expect(p.reachedCount).toBe(1)
+    expect(p.next?.label).toBe('2k auto')
+    expect(p.remaining).toBe(1000)
+    expect(p.pct).toBe(50)
+    expect(p.states.map((s) => s.at)).toEqual([40, 60, 100])
+  })
+  it('targetPct vůči nejvyššímu checkpointu', () => {
+    const s = computeBusinessStats([job({ amount: 5000 })], [], { ...DEFAULT_BUSINESS_SETTINGS, checkpoints: cps }, NOW)
+    expect(s.targetPct).toBe(50)
   })
 })
