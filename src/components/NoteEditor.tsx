@@ -245,6 +245,14 @@ export function NoteEditor({ isOpen, value, onChange, onClose, taskTitle }: Prop
     }
   }, [blocks])
 
+  // Escape (klávesnice) zavře editor
+  useEffect(() => {
+    if (!isOpen) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [isOpen, onClose])
+
   if (!isOpen) return null
 
   const focusedBlock = blocks.find(b => b.id === focusId)
@@ -259,6 +267,7 @@ export function NoteEditor({ isOpen, value, onChange, onClose, taskTitle }: Prop
           </svg>
         </button>
         <div className="note-editor-title">{taskTitle ? taskTitle : 'Poznámka'}</div>
+        <button className="note-editor-done" onClick={onClose}>Hotovo</button>
       </div>
 
       {/* Toolbar */}

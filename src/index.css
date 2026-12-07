@@ -3984,3 +3984,36 @@ html.sheet-open body {
   visibility: hidden;
   transition: transform 300ms var(--ease-out), visibility 0s linear 300ms;
 }
+
+/* Editor poznámky: záhlaví pod stavovou lištou iPhonu (aplikace běží přes celou
+   obrazovku), velké tlačítko zpět a „Hotovo“ – dřív šipka ležela pod hodinami
+   a nedalo se z editoru odejít. */
+.note-editor-header {
+  padding: calc(var(--safe-top) + 8px) 12px 8px 6px;
+  min-height: 56px;
+}
+.note-editor-back {
+  width: 44px;
+  height: 44px;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--text);
+}
+.note-editor-back svg { width: 22px; height: 22px; }
+.note-editor-back:active { background: var(--surface-2); }
+.note-editor-done {
+  flex: none;
+  min-height: 38px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.note-editor-done:active { transform: scale(0.96); }
+.note-editor-body { padding-bottom: calc(var(--safe-bottom) + 24px); }
