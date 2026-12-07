@@ -60,9 +60,9 @@ export function useSectionSwipe<T extends string>(
     const setShift = (px: number, animate: boolean) => {
       const el = pane()
       if (!el) return
-      el.style.transition = animate ? 'transform 220ms var(--ease-out), opacity 220ms var(--ease-out)' : 'none'
-      el.style.transform = px ? `translateX(${px}px)` : ''
-      el.style.opacity = px ? String(1 - Math.min(Math.abs(px) / 400, 0.35)) : ''
+      // posun přes `left`, ne transform/opacity – jinak iOS zablokuje posouvání seznamu
+      el.style.transition = animate ? 'left 220ms var(--ease-out)' : 'none'
+      el.style.left = px ? `${px}px` : ''
     }
 
     const onStart = (e: TouchEvent) => {

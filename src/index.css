@@ -2283,6 +2283,12 @@ body {
 .note-editor-overlay.open {
   transform: translateX(0);
 }
+/* Zavřený editor: mimo obrazovku a pro dotyk úplně neviditelný (iOS) */
+.note-editor-overlay:not(.open) {
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform var(--dur) var(--ease-out), visibility 0s linear var(--dur);
+}
 
 .note-editor-header {
   display: flex;
@@ -3208,6 +3214,11 @@ body {
   opacity: 1;
   pointer-events: auto;
 }
+/* Zavřené pozadí přes celou obrazovku nesmí na iOS chytat dotyky (posouvání seznamu) */
+.sheet-backdrop:not(.open) {
+  visibility: hidden;
+  transition: opacity var(--dur) var(--ease-out), visibility 0s linear var(--dur);
+}
 
 .add-task-panel {
   border-top: none;
@@ -3598,10 +3609,13 @@ html.sheet-open body {
   flex: 1;
   min-height: 0;
 }
-.section-pane.enter-left  { animation: paneInLeft 260ms var(--ease-out); }
-.section-pane.enter-right { animation: paneInRight 260ms var(--ease-out); }
-@keyframes paneInLeft  { from { opacity: 0; transform: translateX(32px); } to { opacity: 1; transform: none; } }
-@keyframes paneInRight { from { opacity: 0; transform: translateX(-32px); } to { opacity: 1; transform: none; } }
+/* Pozor: žádný transform ani opacity na předcích seznamu – iOS pak v seznamu
+   přestane reagovat na posouvání prstem. Proto se jezdí přes `left`. */
+.section-pane { position: relative; }
+.section-pane.enter-left  { animation: paneInLeft 240ms var(--ease-out); }
+.section-pane.enter-right { animation: paneInRight 240ms var(--ease-out); }
+@keyframes paneInLeft  { from { left: 28px; } to { left: 0; } }
+@keyframes paneInRight { from { left: -28px; } to { left: 0; } }
 
 /* Aktivní záložka v tab baru krátce „poskočí“ */
 .filter-btn.active .filter-icon { animation: tabPop 340ms var(--ease-out); }
@@ -3651,6 +3665,7 @@ html.sheet-open body {
 
 /* ─── Historie hotových úkolů ──────────────────────────────────────────── */
 /* vrstvy: historie 250 (nad „+“ a lištou, pod toasty 300), úprava 450, kalendář 500, poznámka 600 */
+.history-overlay:not(.open) { pointer-events: none; }
 .history-overlay {
   position: fixed;
   inset: 0;
@@ -3761,7 +3776,8 @@ html.sheet-open body {
 .task-edit-btn:active { transform: scale(0.96); }
 
 /* ─── Úprava úkolu (panel) ─────────────────────────────────────────────── */
-.edit-layer { position: fixed; inset: 0; z-index: 450; pointer-events: none; }
+.edit-layer { position: fixed; inset: 0; z-index: 450; pointer-events: none; visibility: hidden; transition: visibility 0s linear 300ms; }
+.edit-layer.open { visibility: visible; transition: none; }
 .edit-layer.open { pointer-events: auto; }
 .edit-layer .sheet-backdrop { z-index: 0; }
 .edit-layer .add-task-panel { z-index: 1; }
@@ -3961,3 +3977,10 @@ html.sheet-open body {
 }
 .weekly-menu-btn.danger { color: var(--danger); }
 .weekly-menu-btn.danger.confirm { background: var(--danger); color: #fff; font-weight: 600; }
+
+/* Zavřené spodní panely (nový úkol, zakázka, úprava) jsou pod obrazovkou –
+   po dojetí je skryjeme úplně, ať na iOS nechytají dotyky. */
+.add-task-panel:not(.open) {
+  visibility: hidden;
+  transition: transform 300ms var(--ease-out), visibility 0s linear 300ms;
+}
