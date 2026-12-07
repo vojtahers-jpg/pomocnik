@@ -70,6 +70,17 @@ export function IconCalendar({ size = 20 }: IconProps) {
   )
 }
 
+/** Týden – odškrtávací seznam */
+export function IconChecklist({ size = 24 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <path d="M4 6.5l1.8 1.8L9 5" />
+      <path d="M4 13.5l1.8 1.8L9 12" />
+      <path d="M12.5 7h7.5M12.5 14h7.5M5 19.5h15" />
+    </svg>
+  )
+}
+
 /** Historie – hodiny se šipkou zpět */
 export function IconHistory({ size = 20 }: IconProps) {
   return (

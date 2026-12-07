@@ -24,6 +24,7 @@ interface Props {
 const EMPTY_LABELS: Record<FilterView, string> = {
   all: 'Žádné úkoly. Přidej první tlačítkem +',
   today: 'Na dnešek nemáš nic naplánováno',
+  week: '',
   upcoming: 'Nic dalšího na obzoru',
   overdue: 'Nic po termínu, skvělé'
 }

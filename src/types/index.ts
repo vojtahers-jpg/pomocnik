@@ -26,13 +26,25 @@ export interface Task {
   jobId?: string | null // úkol „Zkontrolovat platbu“ patří k zakázce
 }
 
+/** Týdenní cíl – bez času, jen na odkliknutí; s počtem („3×“) má pruh 1/3 … */
+export interface WeeklyGoal {
+  id: string
+  text: string
+  target: number // kolikrát za týden (1 = jen odškrtnout)
+  repeat: boolean // true = každý týden znovu, false = jen pro týden `week`
+  week: string // pondělí týdne vzniku (YYYY-MM-DD)
+  progress: Record<string, number> // klíč týdne → kolikrát odškrtnuto
+  createdAt: number
+  updatedAt: number
+}
+
 export interface SubTask {
   id: string
   text: string
   done: boolean
 }
 
-export type FilterView = 'all' | 'today' | 'upcoming' | 'overdue'
+export type FilterView = 'all' | 'today' | 'week' | 'upcoming' | 'overdue'
 
 export interface AppUser {
   uid: string

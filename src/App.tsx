@@ -24,6 +24,8 @@ import { PushBanner } from './components/PushBanner'
 import { IconCalendar, IconSettings, IconMoney, IconNotebook, IconHistory } from './components/Icons'
 import { TaskHistory } from './components/TaskHistory'
 import { TaskEditSheet } from './components/TaskEditSheet'
+import { WeeklyView } from './components/WeeklyView'
+import { useWeekly } from './hooks/useWeekly'
 import { useBusiness } from './hooks/useBusiness'
 import { computeBusinessStats } from './lib/businessStats'
 import { BusinessMode } from './components/business/BusinessMode'
@@ -96,6 +98,11 @@ export default function App() {
     setToasts((t) => [...t, { id, msg: `⚠️ ${msg}` }])
   })
   const bizSettings = { ...DEFAULT_BUSINESS_SETTINGS, ...settings.business }
+  // Týdenní cíle (záložka Týden) – bez času, jen na odškrtnutí
+  const weekly = useWeekly(user?.uid ?? null, (msg) => {
+    const id = Date.now()
+    setToasts((t) => [...t, { id, msg: `⚠️ ${msg}` }])
+  })
   const bizStats = useMemo(
     () => computeBusinessStats(biz.jobs, biz.expenses, bizSettings),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -355,15 +362,15 @@ export default function App() {
           </div>
         )}
 
-        {/* List tabs + calendar toggle */}
-        <ListSwitcher
+        {/* List tabs + calendar toggle (na záložce Týden seznamy nemají smysl) */}
+        {filter !== 'week' && <ListSwitcher
           active={list}
           tasks={allTasks}
           activeLists={activeLists}
           onChange={setList}
           calendarMode={calendarMode}
           onCalendarToggle={() => setCalendarMode((m) => !m)}
-        />
+        />}
 
         {calendarMode ? (
           /* Calendar view */
@@ -377,6 +384,15 @@ export default function App() {
           <>
             {/* Task list — double-tap empty area opens AddTask; key = nová sekce přijede ze strany */}
             <div key={filter} ref={paneRef} className={`section-pane${swipeDir ? ` enter-${swipeDir}` : ''}`}>
+            {filter === 'week' ? (
+              <WeeklyView
+                goals={weekly.goals}
+                onAdd={(g) => { weekly.add(g); toast('Přidáno do týdne') }}
+                onSetCount={weekly.setCount}
+                onPatch={weekly.patch}
+                onRemove={(id) => { weekly.remove(id); toast('Smazáno') }}
+              />
+            ) : (
             <TaskList
               tasks={tasks}
               filter={filter}
@@ -392,6 +408,7 @@ export default function App() {
               onPatch={patchTask}
               onEdit={(t) => setEditId(t.id)}
             />
+            )}
             </div>
           </>
         )}
@@ -408,7 +425,7 @@ export default function App() {
       {/* FAB — hidden when panel open */}
       {!business && <>
       <button
-        className={`add-task-fab${addOpen ? ' open' : ''}`}
+        className={`add-task-fab${addOpen || (filter === 'week' && !calendarMode) ? ' open' : ''}`}
         onClick={() => setAddOpen(true)}
         aria-label="Přidat úkol"
       >

@@ -3797,3 +3797,167 @@ html.sheet-open body {
 .edit-done-toggle.on { background: color-mix(in srgb, var(--success) 16%, var(--surface-2)); }
 .edit-done-toggle .task-check { margin: 0; flex: none; }
 .edit-actions .biz-delete { margin-right: auto; }
+
+/* ─── Týden: cíle bez času, jen na odškrtnutí ──────────────────────────── */
+.weekly { display: flex; flex-direction: column; }
+.weekly-summary {
+  margin: 4px 0 14px;
+  padding: 16px 16px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.weekly-summary-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.weekly-summary h2 { margin: 0; font-size: 20px; font-weight: 700; color: var(--text); }
+.weekly-summary-head span { font-size: 13px; color: var(--text-muted); }
+.weekly-summary-num b { display: inline-block; font-size: 30px; font-weight: 700; color: var(--accent); line-height: 1; animation: statBump 420ms var(--ease-out); }
+.weekly-summary-num small { font-size: 15px; color: var(--text-muted); font-weight: 600; }
+.weekly-bar { height: 10px; margin-top: 12px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.weekly-bar > div {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 600ms var(--ease-out), background var(--dur) var(--ease-out);
+}
+.weekly-summary.all-done .weekly-bar > div { background: var(--success); }
+.weekly-summary-note { margin: 8px 0 0; font-size: 13px; color: var(--text-muted); }
+.weekly-summary.all-done .weekly-summary-note { color: var(--success); font-weight: 600; }
+.weekly-summary-note span { color: var(--text-dim); font-weight: 400; }
+
+.weekly-add { display: flex; gap: 8px; }
+.weekly-add input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px; /* iOS nezoomuje */
+  outline: none;
+  -webkit-appearance: none;
+}
+.weekly-add input:focus { box-shadow: 0 0 0 2px var(--accent); }
+.weekly-add-btn {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border: none;
+  border-radius: 14px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 26px;
+  font-weight: 300;
+  line-height: 1;
+  cursor: pointer;
+  transition: opacity var(--dur) var(--ease-out), transform 150ms var(--ease-out);
+}
+.weekly-add-btn:disabled { opacity: 0.35; cursor: default; }
+.weekly-add-btn:not(:disabled):active { transform: scale(0.92); }
+.weekly-add-opts { display: flex; align-items: center; gap: 10px; margin: 8px 0 6px; flex-wrap: wrap; }
+.weekly-preview { font-size: 13px; color: var(--accent); animation: fadeIn 0.2s ease; }
+.weekly-empty { margin: 18px 4px; font-size: 14px; line-height: 1.5; color: var(--text-muted); }
+
+.weekly-group .task-group-label { padding-left: 4px; padding-right: 4px; }
+.weekly-row {
+  margin-bottom: 8px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  animation: fadeIn 0.25s ease both;
+  transition: background var(--dur) var(--ease-out);
+}
+.weekly-main { display: flex; align-items: center; gap: 12px; padding: 10px 6px 10px 12px; }
+.weekly-body { flex: 1; min-width: 0; cursor: pointer; padding: 2px 0; }
+.weekly-text { font-size: 16px; color: var(--text); overflow-wrap: anywhere; transition: color var(--dur) var(--ease-out); }
+.weekly-row.done .weekly-text { color: var(--text-muted); text-decoration: line-through; text-decoration-color: var(--text-dim); }
+.weekly-meta { display: flex; gap: 8px; margin-top: 4px; font-size: 12px; color: var(--text-muted); }
+.weekly-carried { color: var(--accent); }
+
+.weekly-check,
+.weekly-count {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid var(--border-2);
+  border-radius: 50%;
+  background: transparent;
+  color: transparent;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
+}
+.weekly-count { width: 44px; border-radius: 12px; color: var(--text); font: inherit; border-color: var(--accent); background: var(--accent-dim); }
+.weekly-count b { display: inline-block; font-size: 16px; color: var(--accent); animation: statBump 360ms var(--ease-out); }
+.weekly-count small { font-size: 11px; color: var(--text-muted); }
+.weekly-check.checked,
+.weekly-count.checked {
+  background: var(--success);
+  border-color: var(--success);
+  color: #fff;
+  animation: checkPop 320ms var(--ease-out);
+}
+.weekly-check:active, .weekly-count:active { transform: scale(0.9); }
+
+.weekly-segments { display: flex; gap: 4px; margin-top: 7px; }
+.weekly-segments span {
+  flex: 1;
+  height: 6px;
+  max-width: 48px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  transition: background 300ms var(--ease-out);
+}
+.weekly-segments span.on { background: var(--accent); }
+.weekly-row.done .weekly-segments span.on { background: var(--success); }
+
+.weekly-minus,
+.weekly-more {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-dim);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.weekly-minus { background: var(--surface-2); color: var(--text-muted); font-size: 18px; }
+.weekly-more { letter-spacing: 1px; }
+.weekly-row.open .weekly-more { color: var(--accent); }
+
+.weekly-menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px 12px;
+  animation: fadeIn 0.2s ease;
+}
+.weekly-stepper { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 12px; border-radius: 999px; background: var(--surface-2); font-size: 13px; color: var(--text-muted); }
+.weekly-stepper b { min-width: 26px; text-align: center; color: var(--text); font-size: 14px; }
+.weekly-stepper button {
+  width: 30px; height: 30px; border: none; border-radius: 50%;
+  background: var(--surface); color: var(--text); font-size: 16px; cursor: pointer;
+}
+.weekly-stepper button:disabled { opacity: 0.35; cursor: default; }
+.weekly-menu-btn {
+  min-height: 38px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.weekly-menu-btn.danger { color: var(--danger); }
+.weekly-menu-btn.danger.confirm { background: var(--danger); color: #fff; font-weight: 600; }

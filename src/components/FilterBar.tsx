@@ -1,7 +1,7 @@
 import { useDrag } from '@use-gesture/react'
 import type { FilterView, Task } from '../types'
 import { isOverdue } from '../lib/parseCs'
-import { IconTray, IconToday, IconUpcoming, IconOverdue } from './Icons'
+import { IconTray, IconToday, IconUpcoming, IconOverdue, IconChecklist } from './Icons'
 
 interface Props {
   active: FilterView
@@ -9,11 +9,12 @@ interface Props {
   onChange: (f: FilterView) => void
 }
 
-export const FILTERS: FilterView[] = ['all', 'today', 'upcoming', 'overdue']
-const FILTER_LABELS: Record<FilterView, string> = { all: 'Vše', today: 'Dnes', upcoming: 'Brzy', overdue: 'Po termínu' }
+export const FILTERS: FilterView[] = ['all', 'today', 'week', 'upcoming', 'overdue']
+const FILTER_LABELS: Record<FilterView, string> = { all: 'Vše', today: 'Dnes', week: 'Týden', upcoming: 'Brzy', overdue: 'Po termínu' }
 const FILTER_ICONS: Record<FilterView, () => JSX.Element> = {
   all: () => <IconTray />,
   today: () => <IconToday />,
+  week: () => <IconChecklist />,
   upcoming: () => <IconUpcoming />,
   overdue: () => <IconOverdue />,
 }
