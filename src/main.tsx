@@ -4,6 +4,10 @@ import './index.css'
 import './business.css'
 import App from './App.tsx'
 import { registerSW } from 'virtual:pwa-register'
+import { installViewportGuard } from './lib/viewportGuard'
+
+// iOS (aplikace z plochy) nechává stránku odrolovanou – viz lib/viewportGuard.ts
+installViewportGuard()
 
 // Register service worker
 const updateSW = registerSW({
