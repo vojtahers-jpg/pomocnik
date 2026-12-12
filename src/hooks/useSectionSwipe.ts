@@ -20,6 +20,8 @@ const IGNORE = [
   'input', 'textarea', 'select',
   '.add-task-panel',
   '[data-no-swipe]',
+  '[data-swipe-dismiss]', // okna, která se zavírají tahem (useSwipeDismiss)
+  '.settings-overlay', '.history-overlay', '.note-editor-overlay', '.dtp-backdrop',
 ].join(',')
 
 const START = 12        // px, než rozhodneme směr

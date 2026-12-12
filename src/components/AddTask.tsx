@@ -7,6 +7,7 @@ import { DurationPicker } from './DurationPicker'
 import { DateTimePicker } from './DateTimePicker'
 import { NoteEditor } from './NoteEditor'
 import { useSheetKeyboard, useLockedSheetHeight } from '../hooks/useSheetKeyboard'
+import { useSwipeDismiss } from '../hooks/useSwipeDismiss'
 
 interface Props {
   isOpen: boolean
@@ -47,6 +48,7 @@ export function AddTask({ isOpen, onClose, onAdd, activeList, uid, defaultRemind
   const parsed = parseTaskInput(value)
   useSheetKeyboard(isOpen)
   useLockedSheetHeight(panelRef, isOpen)
+  useSwipeDismiss(panelRef, { open: isOpen, dir: 'down', onClose })
 
   // Resolved due: manual picker takes priority over NL-parsed
   const resolvedDate = dueDate ?? parsed.dueDate

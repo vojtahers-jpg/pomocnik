@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { createPortal } from 'react-dom'
+import { useSwipeDismiss } from '../hooks/useSwipeDismiss'
 import { MONTHS, MONTHS_GENITIVE, DAYS_SHORT_MON, mondayIndex } from '../lib/cs'
 
 interface Props {
@@ -26,6 +27,7 @@ export function DateTimePicker({ value, onChange, onClose }: Props) {
   const [tab, setTab]             = useState<'date' | 'time'>('date')
 
   const ref = useRef<HTMLDivElement>(null)
+  useSwipeDismiss(ref, { open: true, dir: 'down', onClose })
 
   // Close on outside click
   useEffect(() => {
@@ -87,6 +89,7 @@ export function DateTimePicker({ value, onChange, onClose }: Props) {
   return createPortal(
     <div className="dtp-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="dtp-panel" ref={ref}>
+        <div className="panel-handle dtp-handle" />
 
         {/* Tabs */}
         <div className="dtp-tabs">

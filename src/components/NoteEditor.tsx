@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
 import { createPortal } from 'react-dom'
+import { useSwipeDismiss } from '../hooks/useSwipeDismiss'
 
 // ─── Block model ─────────────────────────────────────────────────────────────
 
@@ -245,6 +246,9 @@ export function NoteEditor({ isOpen, value, onChange, onClose, taskTitle }: Prop
     }
   }, [blocks])
 
+  const panelRef = useRef<HTMLDivElement>(null)
+  useSwipeDismiss(panelRef, { open: isOpen, dir: 'right', onClose })
+
   // Escape (klávesnice) zavře editor
   useEffect(() => {
     if (!isOpen) return
@@ -258,7 +262,7 @@ export function NoteEditor({ isOpen, value, onChange, onClose, taskTitle }: Prop
   const focusedBlock = blocks.find(b => b.id === focusId)
 
   return createPortal(
-    <div className="note-editor-overlay open">
+    <div className="note-editor-overlay open" ref={panelRef}>
       {/* Header */}
       <div className="note-editor-header">
         <button className="note-editor-back" onClick={onClose} aria-label="Zpět">

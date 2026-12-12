@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
+import { useSwipeDismiss } from '../hooks/useSwipeDismiss'
 import { createPortal } from 'react-dom'
 import type { Task } from '../types'
 import { listLabel, plural } from '../lib/cs'
@@ -30,6 +31,8 @@ function dayLabel(ms: number, now = new Date()): string {
  */
 export function TaskHistory({ open, tasks, onClose, onEdit, onRestore }: Props) {
   const [query, setQuery] = useState('')
+  const panelRef = useRef<HTMLDivElement>(null)
+  useSwipeDismiss(panelRef, { open, dir: 'right', onClose })
 
   const groups = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -50,7 +53,7 @@ export function TaskHistory({ open, tasks, onClose, onEdit, onRestore }: Props) 
   const minutes = tasks.reduce((sum, t) => sum + (t.done && t.durationMinutes ? t.durationMinutes : 0), 0)
 
   return createPortal(
-    <div className={`history-overlay${open ? ' open' : ''}`} role="dialog" aria-modal="true" aria-label="Historie úkolů" aria-hidden={!open}>
+    <div ref={panelRef} className={`history-overlay${open ? ' open' : ''}`} role="dialog" aria-modal="true" aria-label="Historie úkolů" aria-hidden={!open}>
       <header className="history-header">
         <button className="note-editor-back" onClick={onClose} aria-label="Zpět">
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M12.5 4L6.5 10l6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>

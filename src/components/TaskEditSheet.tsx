@@ -6,6 +6,7 @@ import { DurationPicker } from './DurationPicker'
 import { DateTimePicker } from './DateTimePicker'
 import { NoteEditor } from './NoteEditor'
 import { useSheetKeyboard, useLockedSheetHeight } from '../hooks/useSheetKeyboard'
+import { useSwipeDismiss } from '../hooks/useSwipeDismiss'
 
 interface Props {
   task: Task | null
@@ -42,6 +43,7 @@ export function TaskEditSheet({ task, activeLists, onClose, onSave, onDelete }: 
 
   useSheetKeyboard(open)
   useLockedSheetHeight(panelRef, open, filled)
+  useSwipeDismiss(panelRef, { open, dir: 'down', onClose })
 
   // Naplnit formulář při otevření (jen při změně úkolu, ne při každé synchronizaci)
   const taskId = task?.id

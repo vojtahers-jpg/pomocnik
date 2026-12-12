@@ -4,6 +4,7 @@ import { JOB_STATUSES, EXPENSE_CATEGORIES } from '../../types'
 import { parseJobInput, parseExpenseInput, findAmount, JOB_STATUS_LABEL, EXPENSE_CATEGORY_LABEL, formatCZK } from '../../lib/money'
 import { toDateInput, fromDateInput } from './shared'
 import { useSheetKeyboard, useLockedSheetHeight } from '../../hooks/useSheetKeyboard'
+import { useSwipeDismiss } from '../../hooks/useSwipeDismiss'
 import { IconReceipt } from '../Icons'
 import type { ParsedInvoice } from '../../lib/invoice'
 
@@ -72,6 +73,7 @@ export function BusinessSheet(p: Props) {
   const [favRemove, setFavRemove] = useState<string | null>(null) // čip čekající na potvrzení odebrání
 
   useLockedSheetHeight(panelRef, open, filled)
+  useSwipeDismiss(panelRef, { open, dir: 'down', onClose })
 
   // Naplnit formulář při otevření
   useEffect(() => {

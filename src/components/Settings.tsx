@@ -4,6 +4,7 @@ import { BUILTIN_LIST_IDS } from '../types'
 import { saveSettings } from '../lib/firestore'
 import { listLabel } from '../lib/cs'
 import { scheduleTaskNotification } from '../lib/scheduler'
+import { useSwipeDismiss } from '../hooks/useSwipeDismiss'
 import type { useNotifications } from '../hooks/useNotifications'
 import type { useBusiness } from '../hooks/useBusiness'
 import type { BusinessSettings } from '../types'
@@ -80,6 +81,8 @@ export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, 
   const pendingSave = useRef<() => void>(() => {})
   pendingSave.current = () => { if (cpTouched && cpDirty) saveCps() }
   const wasOpen = useRef(isOpen)
+  const panelRef = useRef<HTMLDivElement>(null)
+  useSwipeDismiss(panelRef, { open: isOpen, dir: 'right', onClose })
   useEffect(() => {
     if (isOpen && !wasOpen.current) { setCps(toDraft()); setCpSaved(false); setCpTouched(false) }
     if (!isOpen && wasOpen.current) pendingSave.current()
@@ -146,7 +149,7 @@ export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, 
 
   return (
     <div className={`settings-overlay${isOpen ? ' open' : ''}`} onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="settings-panel">
+      <div className="settings-panel" ref={panelRef}>
         <div className="settings-title">Nastavení</div>
 
         {/* Account */}
