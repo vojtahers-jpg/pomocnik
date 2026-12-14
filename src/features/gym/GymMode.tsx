@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { IconPlay, IconTimer } from '../../components/Icons'
+import { IconPlay } from '../../components/Icons'
 import { useSectionSwipe } from '../../hooks/useSectionSwipe'
 import type { Exercise, GymSettings, Routine, Workout } from './types'
 import { useGym } from './useGym'
@@ -9,6 +9,7 @@ import { ExerciseSheet } from './ExerciseSheet'
 import { RoutinesList } from './RoutinesList'
 import { RoutineSheet } from './RoutineSheet'
 import { BodyWeightCard, BodyWeightSheet } from './BodyWeight'
+import { ActiveBanner } from './ActiveBanner'
 import type { Task } from '../../types'
 import { GymOverview } from './GymOverview'
 import { WorkoutSession } from './WorkoutSession'
@@ -98,6 +99,7 @@ export function GymMode({ uid, settingsLoaded, settings, toast, weighTask, onWei
   return (
     <>
       <div ref={viewRef} className="biz-view gym-view">
+        {active && !sessionOpen && <ActiveBanner active={active} now={now} onOpen={() => setSessionOpen(true)} />}
         <div key={tab} ref={paneRef} className={`section-pane${swipeDir ? ` enter-${swipeDir}` : ''}`}>
           {tab === 'overview' && (
             <GymOverview
@@ -147,20 +149,9 @@ export function GymMode({ uid, settingsLoaded, settings, toast, weighTask, onWei
         </div>
       </div>
 
-      {active && !sessionOpen && (
-        <button type="button" className="gym-active-banner" onClick={() => setSessionOpen(true)}>
-          <span className="gym-active-dot" />
-          <span className="gym-active-main"><b>{active.name}</b><small>Probíhá · {formatDuration((now - active.startedAt) / 1000)}</small></span>
-          {active.restUntil && active.restUntil > now && (
-            <span className="gym-active-rest"><IconTimer size={14} /> {formatDuration(Math.ceil((active.restUntil - now) / 1000))}</span>
-          )}
-          <span className="gym-active-open">Otevřít</span>
-        </button>
-      )}
-
       <GymTabBar active={tab} onChange={setTab} />
 
-      <button className={`add-task-fab${sheetOpen ? ' open' : ''}`} onClick={openAdd} aria-label={fabLabel}>+</button>
+      <button className={`add-task-fab${sheetOpen ? ' open' : ''}${active && tab === 'overview' ? ' gym-fab-hidden' : ''}`} onClick={openAdd} aria-label={fabLabel}>+</button>
 
       <div className={`sheet-backdrop${sheetOpen ? ' open' : ''}`} onClick={closeSheet} aria-hidden="true" />
 
