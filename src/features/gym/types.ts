@@ -3,7 +3,7 @@
 export type ExerciseType = 'push' | 'pull' | 'legs' | 'core'
 export const EXERCISE_TYPES: ExerciseType[] = ['push', 'pull', 'legs', 'core']
 export const EXERCISE_TYPE_LABEL: Record<ExerciseType, string> = {
-  push: 'Push', pull: 'Pull', legs: 'Nohy', core: 'Core',
+  push: 'Push', pull: 'Pull', legs: 'Legs', core: 'Core',
 }
 
 export interface Exercise {

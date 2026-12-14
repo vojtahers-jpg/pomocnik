@@ -49,7 +49,7 @@ export function ExerciseSheet({ open, exercise, onClose, onSave, onDelete }: Pro
       <div className="panel-handle" />
       <h2 className="biz-sheet-title">{exercise ? 'Upravit cvik' : 'Nový cvik'}</h2>
       <div className="sheet-body biz-form">
-        <label><span>Název</span><input className="biz-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Např. Tlak na stroji" /></label>
+        <label><span>Název</span><input className="biz-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Např. Machine Chest Press" /></label>
         <label><span>Partie</span><input className="biz-input" value={muscle} onChange={(e) => setMuscle(e.target.value)} placeholder="Např. Hrudník" /></label>
         <div className="biz-field">
           <span>Typ</span>
