@@ -376,7 +376,34 @@ export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, 
               ))}
             </select>
           </div>
+          <div className="settings-row">
+            <span className="settings-row-label">Týdenní vážení</span>
+            <select
+              className="settings-select"
+              value={gymSettings.weighDay ?? 'off'}
+              onChange={(e) => saveGym({ weighDay: e.target.value === 'off' ? null : Number(e.target.value) })}
+              aria-label="Den týdenní připomínky vážení"
+            >
+              <option value="off">Vypnuto</option>
+              {[1, 2, 3, 4, 5, 6, 0].map((d) => (
+                <option key={d} value={d}>{['Neděle', 'Pondělí', 'Úterý', 'Středa', 'Čtvrtek', 'Pátek', 'Sobota'][d]}</option>
+              ))}
+            </select>
+          </div>
+          {gymSettings.weighDay != null && (
+            <div className="settings-row">
+              <span className="settings-row-label">Čas vážení</span>
+              <input
+                type="time"
+                className="settings-select"
+                value={gymSettings.weighTime}
+                onChange={(e) => e.target.value && saveGym({ weighTime: e.target.value })}
+                aria-label="Čas týdenní připomínky vážení"
+              />
+            </div>
+          )}
           <p className="settings-hint">
+            Připomínka vážení přijde jako notifikace a objeví se i v Úkolech; zapsaná váha ji na daný týden odškrtne.
             Když hotová série přesáhne práh, cvik dostane šipku ↑ „zvedni váhu“. Oblíbené rutiny označíš hvězdičkou v záložce Rutiny a budou vždy nahoře.
           </p>
         </div>

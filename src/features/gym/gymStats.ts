@@ -109,3 +109,20 @@ export function weekSummary(workouts: Workout[], now = Date.now()) {
     last: workouts.reduce<Workout | null>((l, w) => (!l || w.startedAt > l.startedAt ? w : l), null),
   }
 }
+
+/** Nejbližší termín vážení (den v týdnu + čas) od `now`; dnešek se počítá, jen pokud čas ještě nenastal. */
+export function nextWeighIn(day: number, time: string, now = Date.now()): number {
+  const [h, m] = time.split(':').map(Number)
+  const d = new Date(now)
+  d.setHours(h || 0, m || 0, 0, 0)
+  d.setDate(d.getDate() + ((day - d.getDay() + 7) % 7))
+  if (d.getTime() <= now) d.setDate(d.getDate() + 7)
+  return d.getTime()
+}
+
+/** Sedí termín úkolu na nastavený den a čas? */
+export function matchesWeighIn(due: number, day: number, time: string) {
+  const d = new Date(due)
+  const [h, m] = time.split(':').map(Number)
+  return d.getDay() === day && d.getHours() === h && d.getMinutes() === m
+}

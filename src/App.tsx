@@ -25,6 +25,7 @@ import { IconCalendar, IconSettings, IconHistory } from './components/Icons'
 import { ModeMenu } from './components/ModeMenu'
 import { GymMode } from './features/gym/GymMode'
 import { DEFAULT_GYM_SETTINGS } from './features/gym/types'
+import { nextWeighIn, matchesWeighIn } from './features/gym/gymStats'
 import { TaskHistory } from './components/TaskHistory'
 import { TaskEditSheet } from './components/TaskEditSheet'
 import { WeeklyView } from './components/WeeklyView'
@@ -115,6 +116,41 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [biz.jobs, biz.expenses, settings.business],
   )
+
+  // ── Gym: týdenní připomínka vážení = opakovaný úkol (notifikace jako u ostatních úkolů) ──
+  const weighTask = allTasks.find((t) => t.kind === 'weighIn' && !t.done) ?? null
+  const weighSync = useRef('')
+  useEffect(() => {
+    if (!user || !settingsLoaded || loading) return
+    const { weighDay, weighTime } = gymSettings
+    const open = allTasks.filter((t) => t.kind === 'weighIn' && !t.done)
+    // Právě odškrtnuté opakování zakládá další výskyt samo – nepřidávat duplicitní
+    if (!open.length && weighDay != null && allTasks.some((t) => t.kind === 'weighIn' && t.done && Date.now() - (t.completedAt ?? 0) < 15_000)) return
+    const key = `${weighDay}|${weighTime}|${open.map((t) => `${t.id}:${t.dueDate}`).join(',')}`
+    if (weighSync.current === key) return
+    weighSync.current = key
+    if (weighDay == null) { open.forEach((t) => removeTask(t.id)); return }
+    open.slice(1).forEach((t) => removeTask(t.id)) // nikdy víc než jedna
+    const first = open[0]
+    if (!first) {
+      const now = Date.now()
+      addTask({
+        text: 'Zvážit se ⚖️',
+        listId: activeLists[0] ?? 'personal',
+        done: false,
+        starred: false,
+        dueDate: nextWeighIn(weighDay, weighTime),
+        reminderLeadTime: 0,
+        recurring: 'weekly',
+        kind: 'weighIn',
+        createdAt: now,
+        updatedAt: now,
+      })
+    } else if (!first.dueDate || !matchesWeighIn(first.dueDate, weighDay, weighTime)) {
+      patchTask(first.id, { dueDate: nextWeighIn(weighDay, weighTime), reminderLeadTime: 0, recurring: 'weekly' })
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.uid, settingsLoaded, loading, allTasks, gymSettings.weighDay, gymSettings.weighTime])
 
   // Theme
   useEffect(() => {
@@ -349,7 +385,17 @@ export default function App() {
             toast={toast}
           />
         ) : gym ? (
-          <GymMode uid={user?.uid ?? null} settingsLoaded={settingsLoaded} settings={gymSettings} toast={toast} />
+          <GymMode
+            uid={user?.uid ?? null}
+            settingsLoaded={settingsLoaded}
+            settings={gymSettings}
+            toast={toast}
+            weighTask={weighTask}
+            onWeighed={() => {
+              // zapsaná váha splní připomínku tohoto týdne (opakování založí příští)
+              if (weighTask?.dueDate && weighTask.dueDate - Date.now() < 3 * 86_400_000) toggleDone(weighTask.id)
+            }}
+          />
         ) : (<>
         {/* Statistiky */}
         {!calendarMode && <Stats tasks={allTasks} onOpenHistory={() => setHistoryOpen(true)} />}

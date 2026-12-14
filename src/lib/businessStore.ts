@@ -15,7 +15,7 @@ import { db } from './firebase'
  * offline cache řeší Firestore). Bez Firebase (lokální vývoj) → localStorage.
  */
 export type BizCollection = 'jobs' | 'expenses' | 'goals' | 'favorites' | 'weekly'
-  | 'gymExercises' | 'gymRoutines' | 'gymWorkouts'
+  | 'gymExercises' | 'gymRoutines' | 'gymWorkouts' | 'gymBodyWeights'
 
 type Doc = { id: string; createdAt: number; updatedAt: number }
 

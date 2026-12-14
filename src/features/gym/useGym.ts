@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { subscribeBiz, createBiz, updateBiz, deleteBiz, setBiz } from '../../lib/businessStore'
 import { saveSettings } from '../../lib/firestore'
 import { errorMessage } from '../../lib/cs'
-import type { CustomExercise, Exercise, GymSettings, Routine, Workout } from './types'
+import type { BodyWeight, CustomExercise, Exercise, GymSettings, Routine, Workout } from './types'
 import { EXERCISE_LIBRARY } from './exercises'
 import { ROUTINE_TEMPLATES } from './templates'
 
@@ -13,6 +13,7 @@ export function useGym(uid: string | null, settings: GymSettings, settingsLoaded
   const [custom, setCustom] = useState<CustomExercise[]>([])
   const [routines, setRoutines] = useState<Routine[]>([])
   const [workouts, setWorkouts] = useState<Workout[]>([])
+  const [bodyWeights, setBodyWeights] = useState<BodyWeight[]>([])
   const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
@@ -21,7 +22,8 @@ export function useGym(uid: string | null, settings: GymSettings, settingsLoaded
     const u1 = subscribeBiz<CustomExercise>(uid, 'gymExercises', (x) => setCustom([...x].sort((a, b) => a.name.localeCompare(b.name, 'cs'))), fail)
     const u2 = subscribeBiz<Routine>(uid, 'gymRoutines', (x) => { setRoutines([...x].sort((a, b) => a.createdAt - b.createdAt)); setLoaded(true) }, fail)
     const u3 = subscribeBiz<Workout>(uid, 'gymWorkouts', (x) => setWorkouts([...x].sort((a, b) => b.startedAt - a.startedAt)), fail)
-    return () => { u1(); u2(); u3() }
+    const u4 = subscribeBiz<BodyWeight>(uid, 'gymBodyWeights', (x) => setBodyWeights([...x].sort((a, b) => a.at - b.at)), fail)
+    return () => { u1(); u2(); u3(); u4() }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [uid])
 
@@ -67,8 +69,12 @@ export function useGym(uid: string | null, settings: GymSettings, settingsLoaded
   const addWorkout = useCallback((w: NewDoc<Workout>) => guard(() => createBiz<Workout>(uid!, 'gymWorkouts', w)), [uid, guard])
   const removeWorkout = useCallback((id: string) => guard(() => deleteBiz(uid!, 'gymWorkouts', id)), [uid, guard])
 
+  const addBodyWeight = useCallback((weight: number, at = Date.now()) => guard(() => createBiz<BodyWeight>(uid!, 'gymBodyWeights', { weight, at })), [uid, guard])
+  const removeBodyWeight = useCallback((id: string) => guard(() => deleteBiz(uid!, 'gymBodyWeights', id)), [uid, guard])
+
   return {
-    exercises, exerciseById, custom, routines, workouts, loaded,
+    exercises, exerciseById, custom, routines, workouts, loaded, bodyWeights,
+    addBodyWeight, removeBodyWeight,
     addExercise, patchExercise, removeExercise,
     addRoutine, patchRoutine, removeRoutine,
     addWorkout, removeWorkout,

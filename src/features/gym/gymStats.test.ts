@@ -56,3 +56,16 @@ describe('gym – historie a rekordy', () => {
     expect(s.last?.id).toBe('a')
   })
 })
+
+describe('gym – týdenní vážení', () => {
+  it('nejbližší termín: dnes, pokud čas ještě nenastal, jinak za týden', async () => {
+    const { nextWeighIn, matchesWeighIn } = await import('./gymStats')
+    const mon8 = new Date(2026, 11, 14, 6).getTime() // pondělí 6:00
+    expect(new Date(nextWeighIn(1, '07:30', mon8))).toEqual(new Date(2026, 11, 14, 7, 30))
+    const mon9 = new Date(2026, 11, 14, 9).getTime()
+    expect(new Date(nextWeighIn(1, '07:30', mon9))).toEqual(new Date(2026, 11, 21, 7, 30))
+    expect(new Date(nextWeighIn(0, '20:00', mon9))).toEqual(new Date(2026, 11, 20, 20, 0))
+    expect(matchesWeighIn(new Date(2026, 11, 21, 7, 30).getTime(), 1, '07:30')).toBe(true)
+    expect(matchesWeighIn(new Date(2026, 11, 21, 8, 0).getTime(), 1, '07:30')).toBe(false)
+  })
+})

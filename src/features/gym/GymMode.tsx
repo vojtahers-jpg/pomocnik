@@ -8,6 +8,8 @@ import { ExerciseLibrary } from './ExerciseLibrary'
 import { ExerciseSheet } from './ExerciseSheet'
 import { RoutinesList } from './RoutinesList'
 import { RoutineSheet } from './RoutineSheet'
+import { BodyWeightCard, BodyWeightSheet } from './BodyWeight'
+import type { Task } from '../../types'
 import { GymOverview } from './GymOverview'
 import { WorkoutSession } from './WorkoutSession'
 import { ExerciseDetail } from './ExerciseDetail'
@@ -22,14 +24,18 @@ interface Props {
   settingsLoaded: boolean
   settings: GymSettings
   toast: (msg: string) => void
+  /** Otevřený úkol „Zvážit se“ (týdenní připomínka), pokud je zapnutá */
+  weighTask: Task | null
+  onWeighed: () => void
 }
 
 type Sheet =
   | { kind: 'none' }
   | { kind: 'routine'; routine: Routine | null }
   | { kind: 'exercise'; exercise: Exercise | null }
+  | { kind: 'weight' }
 
-export function GymMode({ uid, settingsLoaded, settings, toast }: Props) {
+export function GymMode({ uid, settingsLoaded, settings, toast, weighTask, onWeighed }: Props) {
   const [tab, setTabState] = useState<GymTab>(() => (localStorage.getItem(TAB_KEY) as GymTab) || 'overview')
   const setTab = (t: GymTab) => { setTabState(t); localStorage.setItem(TAB_KEY, t) }
   const paneRef = useRef<HTMLDivElement>(null)
@@ -101,6 +107,15 @@ export function GymMode({ uid, settingsLoaded, settings, toast }: Props) {
               onStart={startRoutine}
               onStartEmpty={startEmpty}
               onOpenWorkout={(w) => { setDetailW(w); setDetailWOpen(true) }}
+              bodyWeight={
+                <BodyWeightCard
+                  entries={gym.bodyWeights}
+                  weighDay={settings.weighDay}
+                  weighTime={settings.weighTime}
+                  nextDue={weighTask?.dueDate ?? null}
+                  onAdd={() => openSheet({ kind: 'weight' })}
+                />
+              }
             />
           )}
           {tab === 'routines' && (
@@ -194,6 +209,13 @@ export function GymMode({ uid, settingsLoaded, settings, toast }: Props) {
         onDelete={(id) => { gym.removeWorkout(id); toast('Záznam smazán') }}
       />
 
+      <BodyWeightSheet
+        open={sheetOpen && sheet.kind === 'weight'}
+        entries={gym.bodyWeights}
+        onClose={closeSheet}
+        onSave={(w) => { gym.addBodyWeight(w); onWeighed(); toast('Váha zapsána ⚖️') }}
+        onDelete={(id) => gym.removeBodyWeight(id)}
+      />
       <ExerciseSheet
         open={sheetOpen && sheet.kind === 'exercise'}
         exercise={sheet.kind === 'exercise' ? sheet.exercise : null}

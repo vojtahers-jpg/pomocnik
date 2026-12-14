@@ -71,6 +71,18 @@ export interface GymSettings {
   raiseThreshold: number
   /** Výchozí šablony už byly jednou vytvořeny (smazané se znovu neobjeví) */
   seeded: boolean
+  /** Týdenní vážení: den v týdnu (0 = neděle … 6 = sobota, jako Date.getDay), null = vypnuto */
+  weighDay: number | null
+  weighTime: string // „HH:MM“
 }
 
-export const DEFAULT_GYM_SETTINGS: GymSettings = { unit: 'kg', restSec: 90, raiseThreshold: 8, seeded: false }
+/** Záznam tělesné váhy */
+export interface BodyWeight {
+  id: string
+  weight: number // kg
+  at: number
+  createdAt: number
+  updatedAt: number
+}
+
+export const DEFAULT_GYM_SETTINGS: GymSettings = { unit: 'kg', restSec: 90, raiseThreshold: 8, seeded: false, weighDay: null, weighTime: '08:00' }

@@ -24,6 +24,7 @@ export interface Task {
   updatedAt: number
   notifiedAt?: number
   jobId?: string | null // úkol „Zkontrolovat platbu“ patří k zakázce
+  kind?: 'weighIn' | null // týdenní připomínka vážení (Gym), spravuje ji appka
 }
 
 /** Týdenní cíl – bez času, jen na odkliknutí; s počtem („3×“) má pruh 1/3 … */

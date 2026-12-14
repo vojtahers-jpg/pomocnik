@@ -14,12 +14,13 @@ interface Props {
   onOpenWorkout: (w: Workout) => void
   /** Doplní fáze progresu (souhrn týdne) */
   children?: React.ReactNode
+  bodyWeight?: React.ReactNode
 }
 
 const dayFmt = new Intl.DateTimeFormat('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric' })
 const lastFmt = new Intl.DateTimeFormat('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long' })
 
-export function GymOverview({ routines, workouts, hasActive, onStart, onStartEmpty, onOpenWorkout, children }: Props) {
+export function GymOverview({ routines, workouts, hasActive, onStart, onStartEmpty, onOpenWorkout, children, bodyWeight }: Props) {
   const quick = sortRoutines(routines).slice(0, 4)
   const week = weekSummary(workouts)
   return (
@@ -44,6 +45,8 @@ export function GymOverview({ routines, workouts, hasActive, onStart, onStartEmp
           <small>{week.last ? `${week.last.name} · ${formatDuration(week.last.durationSec)}` : 'Zatím žádný'}</small>
         </div>
       </section>
+
+      {bodyWeight}
 
       {!hasActive && (
         <section className="biz-card gym-start-card">
