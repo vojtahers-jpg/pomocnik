@@ -8,6 +8,7 @@ import { useSwipeDismiss } from '../hooks/useSwipeDismiss'
 import type { useNotifications } from '../hooks/useNotifications'
 import type { useBusiness } from '../hooks/useBusiness'
 import type { BusinessSettings } from '../types'
+import { DEFAULT_GYM_SETTINGS, type GymSettings } from '../features/gym/types'
 import { toCsv, monthlyCheckpoints } from '../lib/businessStats'
 import { JOB_STATUS_LABEL, EXPENSE_CATEGORY_LABEL } from '../lib/money'
 
@@ -94,6 +95,13 @@ export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, 
     if (!user) return
     try { await saveSettings(user.uid, { business: { ...bizSettings, ...patch } }) }
     catch (e) { console.error('Failed to save business settings', e) }
+  }
+
+  const gymSettings: GymSettings = { ...DEFAULT_GYM_SETTINGS, ...settings.gym }
+  const saveGym = async (patch: Partial<GymSettings>) => {
+    if (!user) return
+    try { await saveSettings(user.uid, { gym: { ...gymSettings, ...patch } }) }
+    catch (e) { console.error('Failed to save gym settings', e) }
   }
 
   const exportCsv = (range: 'month' | 'year' | 'all') => {
@@ -333,6 +341,44 @@ export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, 
             <button className="segmented-btn" onClick={() => exportCsv('year')}>Letos</button>
             <button className="segmented-btn" onClick={() => exportCsv('all')}>Vše</button>
           </div>
+        </div>
+
+        {/* Gym */}
+        <div className="settings-section">
+          <div className="settings-label">Gym</div>
+          <div className="settings-row">
+            <span className="settings-row-label">Jednotky</span>
+            <span className="settings-row-value">kg</span>
+          </div>
+          <div className="settings-row">
+            <span className="settings-row-label">Odpočinek mezi sériemi</span>
+            <select
+              className="settings-select"
+              value={gymSettings.restSec}
+              onChange={(e) => saveGym({ restSec: Number(e.target.value) })}
+              aria-label="Výchozí délka odpočinku"
+            >
+              {[30, 45, 60, 75, 90, 120, 150, 180, 240, 300].map((sec) => (
+                <option key={sec} value={sec}>{sec < 60 ? `${sec} s` : sec % 60 ? `${Math.floor(sec / 60)} min ${sec % 60} s` : `${sec / 60} min`}</option>
+              ))}
+            </select>
+          </div>
+          <div className="settings-row">
+            <span className="settings-row-label">„Zvedni váhu“ nad</span>
+            <select
+              className="settings-select"
+              value={gymSettings.raiseThreshold}
+              onChange={(e) => saveGym({ raiseThreshold: Number(e.target.value) })}
+              aria-label="Práh opakování pro zvednutí váhy"
+            >
+              {Array.from({ length: 16 }, (_, i) => i + 5).map((n) => (
+                <option key={n} value={n}>{n} opakování</option>
+              ))}
+            </select>
+          </div>
+          <p className="settings-hint">
+            Když hotová série přesáhne práh, cvik dostane šipku ↑ „zvedni váhu“. Oblíbené rutiny označíš hvězdičkou v záložce Rutiny a budou vždy nahoře.
+          </p>
         </div>
 
         {/* Notifications */}
