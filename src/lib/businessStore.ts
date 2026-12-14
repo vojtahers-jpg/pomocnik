@@ -15,6 +15,7 @@ import { db } from './firebase'
  * offline cache řeší Firestore). Bez Firebase (lokální vývoj) → localStorage.
  */
 export type BizCollection = 'jobs' | 'expenses' | 'goals' | 'favorites' | 'weekly'
+  | 'gymExercises' | 'gymRoutines' | 'gymWorkouts'
 
 type Doc = { id: string; createdAt: number; updatedAt: number }
 
@@ -65,6 +66,16 @@ export async function createBiz<T extends Doc>(uid: string, col: BizCollection, 
   // Zápis neblokujeme na server (offline cache to doručí později)
   setDoc(ref, clean({ ...data, createdAt: now, updatedAt: now })).catch((e) => console.error(e))
   return ref.id
+}
+
+/** Zápis s pevným id (např. výchozí šablony) – opakovaný zápis nevytvoří duplikát. */
+export async function setBiz<T extends Doc>(uid: string, col: BizCollection, id: string, data: Omit<T, 'id' | 'createdAt' | 'updatedAt'>): Promise<void> {
+  const now = Date.now()
+  if (!db) {
+    writeLocal(uid, col, [...readLocal<T>(uid, col).filter((x) => x.id !== id), { ...data, id, createdAt: now, updatedAt: now }])
+    return
+  }
+  setDoc(doc(db, 'users', uid, col, id), clean({ ...data, createdAt: now, updatedAt: now })).catch((e) => console.error(e))
 }
 
 export async function updateBiz<T extends Doc>(uid: string, col: BizCollection, id: string, patch: Partial<T>): Promise<void> {

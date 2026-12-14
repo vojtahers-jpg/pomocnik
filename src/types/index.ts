@@ -59,11 +59,12 @@ export interface AppSettings {
   fcmToken?: string
   activeLists?: string[] // ordered list IDs shown in ListSwitcher (excludes the „Všechny“ chip)
   business?: Partial<BusinessSettings>
+  gym?: Partial<import('../features/gym/types').GymSettings>
 }
 
 // ── Podnikání ───────────────────────────────────────────────────────────────
 
-export type AppMode = 'tasks' | 'business'
+export type AppMode = 'tasks' | 'business' | 'gym'
 
 /** Stav zakázky — pořadí odpovídá průběhu */
 export type JobStatus = 'agreed' | 'inProgress' | 'invoiced' | 'paid'

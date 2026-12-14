@@ -21,7 +21,10 @@ import {
 } from './lib/scheduler'
 import { useNotifications } from './hooks/useNotifications'
 import { PushBanner } from './components/PushBanner'
-import { IconCalendar, IconSettings, IconMoney, IconNotebook, IconHistory } from './components/Icons'
+import { IconCalendar, IconSettings, IconHistory } from './components/Icons'
+import { ModeMenu } from './components/ModeMenu'
+import { GymMode } from './features/gym/GymMode'
+import { DEFAULT_GYM_SETTINGS } from './features/gym/types'
 import { TaskHistory } from './components/TaskHistory'
 import { TaskEditSheet } from './components/TaskEditSheet'
 import { WeeklyView } from './components/WeeklyView'
@@ -58,9 +61,12 @@ export default function App() {
   const [historyOpen, setHistoryOpen] = useState(false)
   const [editId, setEditId] = useState<string | null>(null)
   const [settings, setSettings]       = useState<AppSettings>(DEFAULT_SETTINGS)
+  const [settingsLoaded, setSettingsLoaded] = useState(false)
   const [toasts, setToasts]           = useState<{ id: number; msg: string }[]>([])
   const [mode, setMode]               = useState<AppMode>(() => (localStorage.getItem(MODE_KEY) as AppMode) || 'tasks')
   const business = mode === 'business'
+  const gym = mode === 'gym'
+  const tasksMode = mode === 'tasks'
 
   const lastTapRef = useRef<number>(0)
 
@@ -76,7 +82,7 @@ export default function App() {
   // Subscribe to settings
   useEffect(() => {
     if (!user) return
-    const unsub = subscribeSettings(user.uid, (s) => setSettings(s))
+    const unsub = subscribeSettings(user.uid, (s) => { setSettings(s); setSettingsLoaded(true) })
     return unsub
   }, [user?.uid])
 
@@ -86,10 +92,10 @@ export default function App() {
     document.documentElement.dataset.mode = mode
   }, [mode])
 
-  const switchMode = () => {
+  const switchMode = (next: AppMode) => {
     setAddOpen(false)
     setCalendarMode(false)
-    setMode((m) => (m === 'tasks' ? 'business' : 'tasks'))
+    setMode(next)
   }
 
   // ── Podnikání ─────────────────────────────────────────────────────────────
@@ -98,6 +104,7 @@ export default function App() {
     setToasts((t) => [...t, { id, msg: `⚠️ ${msg}` }])
   })
   const bizSettings = { ...DEFAULT_BUSINESS_SETTINGS, ...settings.business }
+  const gymSettings = { ...DEFAULT_GYM_SETTINGS, ...settings.gym }
   // Týdenní cíle (záložka Týden) – bez času, jen na odškrtnutí
   const weekly = useWeekly(user?.uid ?? null, (msg) => {
     const id = Date.now()
@@ -202,7 +209,7 @@ export default function App() {
     const tag = (e.target as HTMLElement).closest(
       'button, a, input, textarea, select, [role=button], .task-item, .settings-drawer, .add-task-panel'
     )
-    if (tag || addOpen || settingsOpen || business) return
+    if (tag || addOpen || settingsOpen || !tasksMode) return
     const now = Date.now()
     if (now - lastTapRef.current < 350) {
       e.preventDefault() // prevent double-tap zoom / text selection
@@ -211,7 +218,7 @@ export default function App() {
     } else {
       lastTapRef.current = now
     }
-  }, [addOpen, settingsOpen, business])
+  }, [addOpen, settingsOpen, tasksMode])
 
   const handleThemeChange = async (next: AppSettings['theme']) => {
     setSettings((s) => ({ ...s, theme: next }))
@@ -228,7 +235,7 @@ export default function App() {
   const todayCount = allTasks.filter((t) => !t.done && t.dueDate && isToday(t.dueDate)).length
   // Swipe mezi spodními záložkami (Vše / Dnes / Brzy / Po termínu)
   const paneRef = useRef<HTMLDivElement>(null)
-  const [swipeDir, mainRef] = useSectionSwipe(paneRef, FILTERS, filter, setFilter, !business && !calendarMode)
+  const [swipeDir, mainRef] = useSectionSwipe(paneRef, FILTERS, filter, setFilter, tasksMode && !calendarMode)
 
   // Úkoly bez termínu v aktuálním seznamu (pro prázdné „Dnes“)
   const undatedCount = allTasks.filter((t) => !t.done && !t.dueDate && (list === ALL_LISTS_ID || t.listId === list)).length
@@ -276,7 +283,7 @@ export default function App() {
             <strong>{bizStats.overdueCount}</strong>
           </div>
         </div>
-        ) : (
+        ) : gym ? null : (
         <div className="desktop-metrics">
           <div className="desktop-metric">
             <span>Otevřené</span>
@@ -305,15 +312,8 @@ export default function App() {
             VH<span className="logo-dot" aria-hidden="true">.</span>
           </h1>
           <div className="header-actions">
-            <button
-              className="icon-btn mode-btn"
-              onClick={switchMode}
-              aria-label={business ? 'Přepnout na úkoly' : 'Přepnout na podnikání'}
-              title={business ? 'Úkoly' : 'Podnikání'}
-            >
-              <span key={mode} className="mode-btn-icon">{business ? <IconNotebook /> : <IconMoney />}</span>
-            </button>
-            {!business && <button
+            <ModeMenu mode={mode} onChange={switchMode} />
+            {tasksMode && <button
               className={`icon-btn${historyOpen ? ' active' : ''}`}
               onClick={() => setHistoryOpen(true)}
               aria-label="Historie hotových úkolů"
@@ -321,7 +321,7 @@ export default function App() {
             >
               <IconHistory />
             </button>}
-            {!business && <button
+            {tasksMode && <button
               className={`icon-btn${calendarMode ? ' active' : ''}`}
               onClick={() => setCalendarMode((m) => !m)}
               aria-label="Kalendář"
@@ -348,6 +348,8 @@ export default function App() {
             reminderListId={activeLists.includes('work') ? 'work' : activeListId}
             toast={toast}
           />
+        ) : gym ? (
+          <GymMode uid={user?.uid ?? null} settingsLoaded={settingsLoaded} settings={gymSettings} toast={toast} />
         ) : (<>
         {/* Statistiky */}
         {!calendarMode && <Stats tasks={allTasks} onOpenHistory={() => setHistoryOpen(true)} />}
@@ -423,7 +425,7 @@ export default function App() {
       </main>
 
       {/* FAB — hidden when panel open */}
-      {!business && <>
+      {tasksMode && <>
       <button
         className={`add-task-fab${addOpen || (filter === 'week' && !calendarMode) ? ' open' : ''}`}
         onClick={() => setAddOpen(true)}

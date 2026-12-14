@@ -203,3 +203,113 @@ export function IconDownload({ size = 18 }: IconProps) {
     </svg>
   )
 }
+
+/** Činka (Gym) */
+export function IconDumbbell({ size = 20 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" />
+    </svg>
+  )
+}
+
+/** Rutiny – seznam s odrážkami */
+export function IconListChecks({ size = 24 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <path d="m3.5 6.5 1.5 1.5 3-3M3.5 13.5l1.5 1.5 3-3M11 7h9.5M11 14h9.5M11 19.5h9.5" />
+    </svg>
+  )
+}
+
+/** Šipka nahoru (zvedni váhu) */
+export function IconArrowUp({ size = 16 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <path d="M12 19V5M6 11l6-6 6 6" />
+    </svg>
+  )
+}
+
+/** Hvězda (oblíbené) */
+export function IconStar({ size = 18, filled = false }: IconProps & { filled?: boolean }) {
+  return (
+    <svg {...base(size)} fill={filled ? 'currentColor' : 'none'}>
+      <path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" />
+    </svg>
+  )
+}
+
+/** Přehrát / spustit */
+export function IconPlay({ size = 18 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <path d="M7 4.5v15l12-7.5z" />
+    </svg>
+  )
+}
+
+/** Stopky (odpočinek) */
+export function IconTimer({ size = 18 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <circle cx="12" cy="13.5" r="7.5" />
+      <path d="M12 9.5v4l2.5 2M9.5 2.5h5" />
+    </svg>
+  )
+}
+
+/** Fajfka */
+export function IconCheck({ size = 18 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <path d="m5 12.5 4.5 4.5L19 7.5" />
+    </svg>
+  )
+}
+
+/** Mínus */
+export function IconMinus({ size = 18 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <path d="M5 12h14" />
+    </svg>
+  )
+}
+
+/** Kopírovat (duplikovat) */
+export function IconCopy({ size = 18 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <rect x="8.5" y="8.5" width="12" height="12" rx="2.5" />
+      <path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5" />
+    </svg>
+  )
+}
+
+/** Koš */
+export function IconTrash({ size = 18 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5" />
+    </svg>
+  )
+}
+
+/** Šipka doleva (zpět) */
+export function IconChevronLeft({ size = 18 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <path d="M14.5 5.5 8 12l6.5 6.5" />
+    </svg>
+  )
+}
+
+/** Šipka doprava */
+export function IconChevronRight({ size = 16 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <path d="m9.5 5.5 6.5 6.5-6.5 6.5" />
+    </svg>
+  )
+}

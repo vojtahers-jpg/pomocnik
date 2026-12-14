@@ -108,5 +108,7 @@ export function subscribeSettings(
   const ref = doc(db, 'users', uid, 'meta', 'settings')
   return onSnapshot(ref, (snap) => {
     if (snap.exists()) callback(snap.data() as AppSettings)
+    // nový uživatel: výchozí nastavení (ať appka ví, že je načteno)
+    else callback({ theme: 'system', reminderLeadTime: 15 })
   })
 }
