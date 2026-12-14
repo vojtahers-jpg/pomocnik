@@ -30,9 +30,11 @@ export function useGym(uid: string | null, settings: GymSettings, settingsLoaded
   useEffect(() => {
     if (!uid || !loaded || !settingsLoaded || settings.seeded || seeding.current) return
     seeding.current = true
-    ROUTINE_TEMPLATES.forEach((t) => {
+    const now = Date.now()
+    ROUTINE_TEMPLATES.forEach((t, i) => {
       if (routines.some((r) => r.id === t.id)) return
-      setBiz<Routine>(uid, 'gymRoutines', t.id, { name: t.name, items: t.items, favorite: false })
+      // createdAt po milisekundách → šablony drží pořadí Push, Pull, Legs, Full body
+      setBiz<Routine>(uid, 'gymRoutines', t.id, { name: t.name, items: t.items, favorite: false }, now + i)
     })
     saveSettings(uid, { gym: { ...settings, seeded: true } }).catch((e) => console.error(e))
   }, [uid, loaded, settingsLoaded, settings, routines])

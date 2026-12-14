@@ -69,8 +69,8 @@ export async function createBiz<T extends Doc>(uid: string, col: BizCollection, 
 }
 
 /** Zápis s pevným id (např. výchozí šablony) – opakovaný zápis nevytvoří duplikát. */
-export async function setBiz<T extends Doc>(uid: string, col: BizCollection, id: string, data: Omit<T, 'id' | 'createdAt' | 'updatedAt'>): Promise<void> {
-  const now = Date.now()
+export async function setBiz<T extends Doc>(uid: string, col: BizCollection, id: string, data: Omit<T, 'id' | 'createdAt' | 'updatedAt'>, at = Date.now()): Promise<void> {
+  const now = at
   if (!db) {
     writeLocal(uid, col, [...readLocal<T>(uid, col).filter((x) => x.id !== id), { ...data, id, createdAt: now, updatedAt: now }])
     return
