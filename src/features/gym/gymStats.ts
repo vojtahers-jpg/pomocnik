@@ -58,3 +58,54 @@ export const formatDuration = (sec: number) => {
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}` : `${m}:${String(r).padStart(2, '0')}`
 }
+
+export interface ExercisePoint {
+  at: number
+  workoutId: string
+  maxWeight: number
+  volume: number
+  bestSet: WorkoutSet
+}
+
+/** Historie cviku od nejstaršího: nejtěžší série a objem v každém tréninku. */
+export function exerciseHistory(exerciseId: string, workouts: Workout[]): ExercisePoint[] {
+  const out: ExercisePoint[] = []
+  for (const w of workouts) {
+    for (const e of w.exercises) {
+      if (e.exerciseId !== exerciseId) continue
+      const done = e.sets.filter((s) => s.done)
+      if (done.length === 0) continue
+      const bestSet = done.reduce((b, s) => (s.weight > b.weight || (s.weight === b.weight && s.reps > b.reps) ? s : b))
+      out.push({ at: w.startedAt, workoutId: w.id, maxWeight: bestSet.weight, volume: exerciseVolume(e), bestSet })
+    }
+  }
+  return out.sort((a, b) => a.at - b.at)
+}
+
+/** Osobní rekord: nejvyšší váha (při shodě víc opakování) a nejvyšší objem v jednom tréninku. */
+export function personalRecord(history: ExercisePoint[]) {
+  if (history.length === 0) return null
+  const weight = history.reduce((b, p) =>
+    p.bestSet.weight > b.bestSet.weight || (p.bestSet.weight === b.bestSet.weight && p.bestSet.reps > b.bestSet.reps) ? p : b)
+  const volume = history.reduce((b, p) => (p.volume > b.volume ? p : b))
+  return { weight, volume }
+}
+
+/** Začátek týdne (pondělí 0:00) */
+export function weekStart(now: number) {
+  const d = new Date(now)
+  d.setHours(0, 0, 0, 0)
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7))
+  return d.getTime()
+}
+
+export function weekSummary(workouts: Workout[], now = Date.now()) {
+  const from = weekStart(now)
+  const week = workouts.filter((w) => w.startedAt >= from)
+  return {
+    count: week.length,
+    volume: week.reduce((v, w) => v + w.volume, 0),
+    totalVolume: workouts.reduce((v, w) => v + w.volume, 0),
+    last: workouts.reduce<Workout | null>((l, w) => (!l || w.startedAt > l.startedAt ? w : l), null),
+  }
+}

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { IconPlay, IconTimer } from '../../components/Icons'
 import { useSectionSwipe } from '../../hooks/useSectionSwipe'
-import type { Exercise, GymSettings, Routine } from './types'
+import type { Exercise, GymSettings, Routine, Workout } from './types'
 import { useGym } from './useGym'
 import { GymTabBar, GYM_TAB_ORDER, type GymTab } from './GymTabBar'
 import { ExerciseLibrary } from './ExerciseLibrary'
@@ -10,6 +10,8 @@ import { RoutinesList } from './RoutinesList'
 import { RoutineSheet } from './RoutineSheet'
 import { GymOverview } from './GymOverview'
 import { WorkoutSession } from './WorkoutSession'
+import { ExerciseDetail } from './ExerciseDetail'
+import { WorkoutDetail } from './WorkoutDetail'
 import { useActiveWorkout, useNow } from './activeWorkout'
 import { exercisesFromRoutine, finalizeExercises, formatDuration, newExerciseEntry, workoutVolume } from './gymStats'
 
@@ -40,6 +42,12 @@ export function GymMode({ uid, settingsLoaded, settings, toast }: Props) {
   const [sheetOpen, setSheetOpen] = useState(false)
   const openSheet = (s: Sheet) => { setSheet(s); setSheetOpen(true) }
   const closeSheet = () => setSheetOpen(false)
+
+  // Detaily (obsah zůstává během animace zavření)
+  const [detailEx, setDetailEx] = useState<Exercise | null>(null)
+  const [detailExOpen, setDetailExOpen] = useState(false)
+  const [detailW, setDetailW] = useState<Workout | null>(null)
+  const [detailWOpen, setDetailWOpen] = useState(false)
 
   // ── Trénink ──────────────────────────────────────────────────────────────
   const [active, setActive] = useActiveWorkout(uid)
@@ -92,7 +100,7 @@ export function GymMode({ uid, settingsLoaded, settings, toast }: Props) {
               hasActive={!!active}
               onStart={startRoutine}
               onStartEmpty={startEmpty}
-              onOpenWorkout={() => {}}
+              onOpenWorkout={(w) => { setDetailW(w); setDetailWOpen(true) }}
             />
           )}
           {tab === 'routines' && (
@@ -107,7 +115,7 @@ export function GymMode({ uid, settingsLoaded, settings, toast }: Props) {
           {tab === 'exercises' && (
             <ExerciseLibrary
               exercises={gym.exercises}
-              onOpen={(e) => { if (e.custom) openSheet({ kind: 'exercise', exercise: e }) }}
+              onOpen={(e) => { setDetailEx(e); setDetailExOpen(true) }}
               side={(e) => (
                 <span
                   role="button"
@@ -170,6 +178,22 @@ export function GymMode({ uid, settingsLoaded, settings, toast }: Props) {
         />
       )}
 
+      <ExerciseDetail
+        exercise={detailEx && (gym.exerciseById.get(detailEx.id) ?? detailEx)}
+        open={detailExOpen}
+        workouts={gym.workouts}
+        onClose={() => setDetailExOpen(false)}
+        onTrain={(e) => { setDetailExOpen(false); startExercise(e) }}
+        onEdit={(e) => openSheet({ kind: 'exercise', exercise: e })}
+      />
+      <WorkoutDetail
+        workout={detailW}
+        open={detailWOpen}
+        threshold={settings.raiseThreshold}
+        onClose={() => setDetailWOpen(false)}
+        onDelete={(id) => { gym.removeWorkout(id); toast('Záznam smazán') }}
+      />
+
       <ExerciseSheet
         open={sheetOpen && sheet.kind === 'exercise'}
         exercise={sheet.kind === 'exercise' ? sheet.exercise : null}
@@ -178,7 +202,7 @@ export function GymMode({ uid, settingsLoaded, settings, toast }: Props) {
           if (id) { gym.patchExercise(id, d); toast('Uloženo') }
           else { gym.addExercise({ ...d, custom: true }); toast('Cvik přidán') }
         }}
-        onDelete={(id) => { gym.removeExercise(id); toast('Cvik smazán') }}
+        onDelete={(id) => { gym.removeExercise(id); setDetailExOpen(false); toast('Cvik smazán') }}
       />
     </>
   )

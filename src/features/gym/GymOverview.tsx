@@ -2,7 +2,7 @@ import { EmptyState } from '../../components/business/shared'
 import { IconPlay, IconPlus, IconStar } from '../../components/Icons'
 import type { Routine, Workout } from './types'
 import { sortRoutines } from './RoutinesList'
-import { formatDuration, formatKg } from './gymStats'
+import { formatDuration, formatKg, weekSummary } from './gymStats'
 import { plural } from '../../lib/cs'
 
 interface Props {
@@ -17,13 +17,33 @@ interface Props {
 }
 
 const dayFmt = new Intl.DateTimeFormat('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric' })
+const lastFmt = new Intl.DateTimeFormat('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long' })
 
 export function GymOverview({ routines, workouts, hasActive, onStart, onStartEmpty, onOpenWorkout, children }: Props) {
   const quick = sortRoutines(routines).slice(0, 4)
+  const week = weekSummary(workouts)
   return (
     <div className="biz-scroll">
       <div className="biz-title-row"><h2 className="biz-title">Gym</h2></div>
       {children}
+
+      <section className="gym-stat-grid gym-week">
+        <div className="biz-card gym-stat">
+          <span>Tento týden</span>
+          <b>{week.count}</b>
+          <small>{plural(week.count, 'trénink', 'tréninky', 'tréninků')}</small>
+        </div>
+        <div className="biz-card gym-stat">
+          <span>Objem týdne</span>
+          <b>{formatKg(week.volume)}</b>
+          <small>celkem {formatKg(week.totalVolume)}</small>
+        </div>
+        <div className="biz-card gym-stat gym-stat-wide">
+          <span>Poslední trénink</span>
+          <b>{week.last ? lastFmt.format(week.last.startedAt) : '—'}</b>
+          <small>{week.last ? `${week.last.name} · ${formatDuration(week.last.durationSec)}` : 'Zatím žádný'}</small>
+        </div>
+      </section>
 
       {!hasActive && (
         <section className="biz-card gym-start-card">
