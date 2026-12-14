@@ -1,0 +1,72 @@
+import { EmptyState } from '../../components/business/shared'
+import { IconPlay, IconPlus, IconStar } from '../../components/Icons'
+import type { Routine, Workout } from './types'
+import { sortRoutines } from './RoutinesList'
+import { formatDuration, formatKg } from './gymStats'
+import { plural } from '../../lib/cs'
+
+interface Props {
+  routines: Routine[]
+  workouts: Workout[]
+  hasActive: boolean
+  onStart: (r: Routine) => void
+  onStartEmpty: () => void
+  onOpenWorkout: (w: Workout) => void
+  /** Doplní fáze progresu (souhrn týdne) */
+  children?: React.ReactNode
+}
+
+const dayFmt = new Intl.DateTimeFormat('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric' })
+
+export function GymOverview({ routines, workouts, hasActive, onStart, onStartEmpty, onOpenWorkout, children }: Props) {
+  const quick = sortRoutines(routines).slice(0, 4)
+  return (
+    <div className="biz-scroll">
+      <div className="biz-title-row"><h2 className="biz-title">Gym</h2></div>
+      {children}
+
+      {!hasActive && (
+        <section className="biz-card gym-start-card">
+          <div className="biz-card-head"><span>Začít trénink</span></div>
+          <div className="gym-quick">
+            {quick.map((r) => (
+              <button key={r.id} type="button" className="gym-quick-btn" onClick={() => onStart(r)} disabled={r.items.length === 0}>
+                <span className="gym-quick-name">{r.favorite && <IconStar size={14} filled />} {r.name}</span>
+                <span className="gym-quick-play"><IconPlay size={14} /></span>
+              </button>
+            ))}
+            <button type="button" className="gym-quick-btn ghost" onClick={onStartEmpty}>
+              <span className="gym-quick-name">Prázdný trénink</span>
+              <span className="gym-quick-play"><IconPlus size={14} /></span>
+            </button>
+          </div>
+        </section>
+      )}
+
+      <section className="gym-group">
+        <h3 className="gym-group-title">Historie tréninků</h3>
+        {workouts.length === 0 ? (
+          <EmptyState title="Zatím žádný trénink" text="Spusť rutinu a po dokončení se tady objeví záznam s délkou a objemem." />
+        ) : (
+          <div className="biz-list">
+            {workouts.slice(0, 30).map((w) => {
+              const raise = w.exercises.filter((e) => e.raiseWeight).length
+              return (
+                <button key={w.id} type="button" className="biz-row gym-ex-row" onClick={() => onOpenWorkout(w)}>
+                  <span className="biz-row-main">
+                    <span className="biz-row-title">{w.name}</span>
+                    <span className="biz-row-meta">{dayFmt.format(w.startedAt)} · {formatDuration(w.durationSec)} · {w.exercises.length} {plural(w.exercises.length, 'cvik', 'cviky', 'cviků')}</span>
+                  </span>
+                  <span className="biz-row-side">
+                    <b>{formatKg(w.volume)}</b>
+                    {raise > 0 && <span className="gym-raise small">↑ {raise}</span>}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        )}
+      </section>
+    </div>
+  )
+}

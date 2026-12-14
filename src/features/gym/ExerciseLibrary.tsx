@@ -48,14 +48,14 @@ export function ExerciseBrowser({ exercises, onOpen, side }: Props) {
           <h3 className="gym-group-title">{EXERCISE_TYPE_LABEL[g.type]}</h3>
           <div className="biz-list">
             {g.items.map((e) => (
-              <button key={e.id} type="button" className="biz-row gym-ex-row" onClick={() => onOpen(e)}>
+              <div key={e.id} role="button" tabIndex={0} className="biz-row gym-ex-row" onClick={() => onOpen(e)} onKeyDown={(ev) => { if (ev.key === 'Enter') onOpen(e) }}>
                 <span className="biz-row-main">
                   <span className="biz-row-title">{e.name}</span>
                   <span className="biz-row-meta">{e.muscle}{e.custom ? ' · vlastní' : ''}</span>
                 </span>
                 {side?.(e)}
                 <span className="gym-row-chevron"><IconChevronRight /></span>
-              </button>
+              </div>
             ))}
           </div>
         </section>

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
+import { IconPlay, IconTimer } from '../../components/Icons'
 import { useSectionSwipe } from '../../hooks/useSectionSwipe'
-import { EmptyState } from '../../components/business/shared'
 import type { Exercise, GymSettings, Routine } from './types'
 import { useGym } from './useGym'
 import { GymTabBar, GYM_TAB_ORDER, type GymTab } from './GymTabBar'
@@ -8,6 +8,10 @@ import { ExerciseLibrary } from './ExerciseLibrary'
 import { ExerciseSheet } from './ExerciseSheet'
 import { RoutinesList } from './RoutinesList'
 import { RoutineSheet } from './RoutineSheet'
+import { GymOverview } from './GymOverview'
+import { WorkoutSession } from './WorkoutSession'
+import { useActiveWorkout, useNow } from './activeWorkout'
+import { exercisesFromRoutine, finalizeExercises, formatDuration, newExerciseEntry, workoutVolume } from './gymStats'
 
 const TAB_KEY = 'folio_gym_tab'
 
@@ -37,7 +41,39 @@ export function GymMode({ uid, settingsLoaded, settings, toast }: Props) {
   const openSheet = (s: Sheet) => { setSheet(s); setSheetOpen(true) }
   const closeSheet = () => setSheetOpen(false)
 
-  const startRoutine = (r: Routine) => toast(`Trénink „${r.name}“ – brzy`)
+  // ── Trénink ──────────────────────────────────────────────────────────────
+  const [active, setActive] = useActiveWorkout(uid)
+  const [sessionOpen, setSessionOpen] = useState(false)
+  const now = Math.max(useNow(!!active && !sessionOpen), Date.now())
+
+  const begin = (name: string, routineId: string | null, exercises: ReturnType<typeof exercisesFromRoutine>) => {
+    if (active) { setSessionOpen(true); toast('Nejdřív dokonči rozběhnutý trénink'); return }
+    setActive({ name, routineId, startedAt: Date.now(), exercises, restUntil: null, restTotal: 0 })
+    setSessionOpen(true)
+  }
+  const startRoutine = (r: Routine) => begin(r.name, r.id, exercisesFromRoutine(r, gym.exerciseById, gym.workouts))
+  const startEmpty = () => begin('Trénink', null, [])
+  const startExercise = (e: Exercise) => begin(e.name, null, [newExerciseEntry(e, gym.workouts)])
+
+  const finish = () => {
+    if (!active) return
+    const exercises = finalizeExercises(active.exercises, settings.raiseThreshold)
+    const endedAt = Date.now()
+    gym.addWorkout({
+      name: active.name,
+      routineId: active.routineId,
+      startedAt: active.startedAt,
+      endedAt,
+      durationSec: Math.round((endedAt - active.startedAt) / 1000),
+      volume: workoutVolume(exercises),
+      exercises,
+    })
+    setSessionOpen(false)
+    setActive(null)
+    setTab('overview')
+    toast('Trénink uložen 💪')
+  }
+  const discard = () => { setSessionOpen(false); setActive(null); toast('Trénink zahozen') }
 
   const openAdd = () => {
     if (tab === 'exercises') openSheet({ kind: 'exercise', exercise: null })
@@ -49,7 +85,16 @@ export function GymMode({ uid, settingsLoaded, settings, toast }: Props) {
     <>
       <div ref={viewRef} className="biz-view gym-view">
         <div key={tab} ref={paneRef} className={`section-pane${swipeDir ? ` enter-${swipeDir}` : ''}`}>
-          {tab === 'overview' && <div className="biz-scroll"><EmptyState title="Gym" text="Tady bude přehled tréninků." /></div>}
+          {tab === 'overview' && (
+            <GymOverview
+              routines={gym.routines}
+              workouts={gym.workouts}
+              hasActive={!!active}
+              onStart={startRoutine}
+              onStartEmpty={startEmpty}
+              onOpenWorkout={() => {}}
+            />
+          )}
           {tab === 'routines' && (
             <RoutinesList
               routines={gym.routines}
@@ -63,10 +108,32 @@ export function GymMode({ uid, settingsLoaded, settings, toast }: Props) {
             <ExerciseLibrary
               exercises={gym.exercises}
               onOpen={(e) => { if (e.custom) openSheet({ kind: 'exercise', exercise: e }) }}
+              side={(e) => (
+                <span
+                  role="button"
+                  tabIndex={0}
+                  className="gym-row-play"
+                  aria-label={`Trénovat ${e.name}`}
+                  onClick={(ev) => { ev.stopPropagation(); startExercise(e) }}
+                >
+                  <IconPlay size={14} />
+                </span>
+              )}
             />
           )}
         </div>
       </div>
+
+      {active && !sessionOpen && (
+        <button type="button" className="gym-active-banner" onClick={() => setSessionOpen(true)}>
+          <span className="gym-active-dot" />
+          <span className="gym-active-main"><b>{active.name}</b><small>Probíhá · {formatDuration((now - active.startedAt) / 1000)}</small></span>
+          {active.restUntil && active.restUntil > now && (
+            <span className="gym-active-rest"><IconTimer size={14} /> {formatDuration(Math.ceil((active.restUntil - now) / 1000))}</span>
+          )}
+          <span className="gym-active-open">Otevřít</span>
+        </button>
+      )}
 
       <GymTabBar active={tab} onChange={setTab} />
 
@@ -88,6 +155,21 @@ export function GymMode({ uid, settingsLoaded, settings, toast }: Props) {
         onDuplicate={(r) => { gym.addRoutine({ name: `${r.name} (kopie)`, items: r.items, favorite: false }); toast('Rutina zduplikována') }}
         onDelete={(id) => { gym.removeRoutine(id); toast('Rutina smazána') }}
       />
+      {active && (
+        <WorkoutSession
+          open={sessionOpen}
+          active={active}
+          update={setActive}
+          threshold={settings.raiseThreshold}
+          restSec={settings.restSec}
+          exercises={gym.exercises}
+          workouts={gym.workouts}
+          onMinimize={() => setSessionOpen(false)}
+          onFinish={finish}
+          onDiscard={discard}
+        />
+      )}
+
       <ExerciseSheet
         open={sheetOpen && sheet.kind === 'exercise'}
         exercise={sheet.kind === 'exercise' ? sheet.exercise : null}

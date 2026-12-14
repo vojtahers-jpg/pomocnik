@@ -1,6 +1,7 @@
 import { EmptyState } from '../../components/business/shared'
 import { IconPlay, IconStar } from '../../components/Icons'
 import type { Exercise, Routine } from './types'
+import { plural } from '../../lib/cs'
 
 interface Props {
   routines: Routine[]
@@ -44,7 +45,7 @@ export function RoutinesList({ routines, exerciseById, onEdit, onStart, onToggle
                 </button>
               </div>
               <span className="biz-row-meta gym-routine-meta">
-                {r.items.length} {r.items.length === 1 ? 'cvik' : r.items.length < 5 ? 'cviky' : 'cviků'} · {sets} sérií
+                {r.items.length} {plural(r.items.length, 'cvik', 'cviky', 'cviků')} · {sets} {plural(sets, 'série', 'série', 'sérií')}
               </span>
               {names.length > 0 && <span className="gym-routine-names">{names.join(' · ')}</span>}
               <button

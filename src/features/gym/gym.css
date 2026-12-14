@@ -217,3 +217,182 @@
   display: flex; flex-direction: column; gap: 12px;
   padding: 4px 16px calc(var(--safe-bottom) + 32px);
 }
+
+.gym-row-play {
+  display: grid; place-items: center; flex: none;
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--accent-dim); color: var(--accent-text);
+  transition: transform 150ms var(--ease-out);
+}
+.gym-row-play:active { transform: scale(0.88); }
+
+/* ─── Přehled ──────────────────────────────────────────────────────────── */
+.gym-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gym-quick-btn {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  min-height: 56px; padding: 0 12px 0 14px;
+  border: none; border-radius: 14px;
+  background: var(--accent); color: var(--accent-ink);
+  font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer;
+  transition: transform 150ms var(--ease-out);
+}
+.gym-quick-btn:active { transform: scale(0.96); }
+.gym-quick-btn:disabled { opacity: 0.4; }
+.gym-quick-btn.ghost { background: var(--accent-dim); color: var(--accent-text); }
+.gym-quick-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; display: inline-flex; align-items: center; gap: 4px; }
+.gym-quick-play { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(255, 255, 255, 0.2); }
+.gym-quick-btn.ghost .gym-quick-play { background: var(--accent-dim); }
+
+.gym-raise {
+  display: inline-flex; align-items: center; gap: 4px; flex: none;
+  padding: 3px 9px; border-radius: 999px;
+  background: var(--warning-dim); color: var(--warning);
+  font-size: 13px; font-weight: 600; white-space: nowrap;
+  animation: gymPop 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.gym-raise.small { padding: 2px 7px; font-size: 12px; }
+@keyframes gymPop { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Lišta „probíhá trénink“ nad spodními záložkami */
+.gym-active-banner {
+  position: fixed; z-index: 97;
+  left: 12px; right: 12px;
+  bottom: calc(var(--tabbar-h, 64px) + var(--safe-bottom) + 10px);
+  display: flex; align-items: center; gap: 10px;
+  min-height: 56px; padding: 0 14px;
+  border: 1px solid var(--glass-border); border-radius: 18px;
+  background: var(--glass);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: var(--shadow-md);
+  color: var(--text); font: inherit; text-align: left; cursor: pointer;
+  animation: gymBannerIn 320ms var(--ease-out);
+}
+@keyframes gymBannerIn { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+.gym-active-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 var(--accent-glow); animation: gymPulse 1.6s ease-out infinite; flex: none; }
+@keyframes gymPulse { 0% { box-shadow: 0 0 0 0 var(--accent-glow); } 100% { box-shadow: 0 0 0 10px transparent; } }
+.gym-active-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.gym-active-main b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gym-active-main small { font-size: 13px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.gym-active-rest { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 600; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+.gym-active-open { font-size: 15px; font-weight: 600; color: var(--accent-text); }
+:root[data-mode="gym"] .gym-view .biz-scroll { padding-bottom: calc(var(--safe-bottom) + var(--tabbar-h, 0px) + 160px); }
+
+/* ─── Trénink ──────────────────────────────────────────────────────────── */
+.gym-session-title { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.gym-session-title h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gym-session-title span { font-size: 13px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.gym-finish-pill {
+  flex: none; min-height: 38px; padding: 0 16px;
+  border: none; border-radius: 999px;
+  background: var(--accent); color: var(--accent-ink);
+  font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.gym-session-scroll { padding-bottom: calc(var(--safe-bottom) + 120px); }
+
+.gym-wex { gap: 8px; padding: 14px 12px; }
+.gym-wex-head { display: flex; align-items: center; gap: 8px; padding-left: 4px; }
+.gym-wex-title { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.gym-wex-title b { font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gym-wex-title span { font-size: 13px; color: var(--text-muted); }
+
+.gym-sets { display: flex; flex-direction: column; gap: 6px; }
+.gym-set { border-radius: 14px; background: var(--bg); transition: background-color 200ms ease; }
+.gym-set.focus { background: var(--accent-dim); }
+.gym-set-row {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  min-height: 52px; padding: 0 12px;
+  border: none; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.gym-set-no {
+  display: grid; place-items: center; flex: none;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--surface-2); color: var(--text-muted); font-size: 13px; font-weight: 600;
+}
+.gym-set.focus .gym-set-no { background: var(--accent); color: var(--accent-ink); }
+.gym-set-val { flex: 1; font-size: 16px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.gym-set-val b { color: var(--text); font-weight: 600; }
+.gym-set-up { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--warning-dim); color: var(--warning); animation: gymPop 360ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.gym-set-check {
+  display: grid; place-items: center; flex: none;
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 1.5px solid var(--border-2); color: transparent;
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+}
+.gym-set-check.on { background: var(--success); border-color: var(--success); color: #fff; animation: gymPop 360ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.gym-set.done .gym-set-val b { color: var(--text); }
+
+.gym-set-editor { display: flex; flex-direction: column; gap: 10px; padding: 2px 10px 12px; animation: gymEditorIn 240ms var(--ease-out); }
+@keyframes gymEditorIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.gym-set-field { display: flex; flex-direction: column; gap: 4px; }
+.gym-set-field small { font-size: 13px; color: var(--text-muted); padding-left: 4px; }
+.gym-stepper-lg { background: var(--surface); }
+.gym-stepper-lg .gym-step-btn { background: var(--surface-2); box-shadow: none; }
+.gym-raise-hint { margin: 0; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--warning); animation: gymPop 300ms var(--ease-out); }
+.gym-set-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.gym-done-btn { flex: 1; min-height: 52px; font-size: 17px; }
+.gym-text-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; padding: 0 12px;
+  border: none; background: none; color: var(--accent-text);
+  font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.gym-text-btn.danger { color: var(--danger); }
+.gym-add-set { align-self: flex-start; }
+.gym-discard { align-self: center; margin-top: 4px; }
+
+/* Odpočinek – plovoucí skleněná lišta dole */
+.gym-rest {
+  position: absolute; z-index: 2;
+  left: 12px; right: 12px; bottom: calc(var(--safe-bottom) + 12px);
+  display: flex; align-items: center; gap: 10px;
+  min-height: 64px; padding: 0 10px 0 16px; overflow: hidden;
+  border: 1px solid var(--glass-border); border-radius: 20px;
+  background: var(--glass);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: var(--shadow-lg);
+  animation: gymBannerIn 300ms var(--ease-out);
+}
+.gym-rest-bar {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+  background: var(--accent); transform-origin: left center;
+  transition: transform 1s linear;
+}
+.gym-rest-icon { display: inline-flex; color: var(--accent-text); }
+.gym-rest-time { flex: 1; font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.gym-rest-btn {
+  min-height: 44px; padding: 0 14px;
+  border: none; border-radius: 999px;
+  background: var(--surface-2); color: var(--text);
+  font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.gym-rest-btn.primary { background: var(--accent); color: var(--accent-ink); }
+.gym-rest.over { background: var(--accent); color: var(--accent-ink); border-color: transparent; animation: gymRestOver 600ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.gym-rest.over .gym-rest-icon { color: var(--accent-ink); }
+@keyframes gymRestOver { 0% { transform: scale(0.96); } 50% { transform: scale(1.03); } 100% { transform: none; } }
+
+/* Potvrzení dokončení / zahození */
+.gym-confirm-layer {
+  position: absolute; inset: 0; z-index: 3;
+  display: flex; align-items: flex-end;
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  animation: fadeIn 200ms ease;
+}
+.gym-confirm {
+  width: 100%; display: flex; flex-direction: column; gap: 12px;
+  padding: 22px 20px calc(var(--safe-bottom) + 18px);
+  border-radius: 20px 20px 0 0; background: var(--surface);
+  box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.25);
+  animation: slideUp 320ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.gym-confirm h3 { margin: 0; font-size: 20px; font-weight: 700; }
+.gym-confirm p { margin: 0; font-size: 15px; color: var(--text-muted); }
+.gym-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.gym-summary div { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 14px; background: var(--bg); }
+.gym-summary b { font-size: 18px; font-variant-numeric: tabular-nums; }
+.gym-summary span { font-size: 13px; color: var(--text-muted); }
+.gym-confirm .biz-btn { min-height: 52px; }
+.gym-danger-btn { background: var(--danger); color: #fff; }
