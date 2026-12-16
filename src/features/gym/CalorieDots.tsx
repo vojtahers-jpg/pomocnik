@@ -39,6 +39,8 @@ export function CalorieDots({ calories, goal, onSet }: Props) {
   }
   const metCount = days.filter((t) => calories[dayKey(t)] === true).length
   const logged = days.filter((t) => calories[dayKey(t)] !== undefined).length
+  // po doplnění zpětných dní odkaz zmizí; opravy pak klepnutím na puntík
+  const pastLogged = days.slice(0, -1).some((t) => calories[dayKey(t)] !== undefined)
 
   // klepnutí: nezapsáno → splněno → nesplněno → nezapsáno
   const cycle = (k: string) => onSet(k, calories[k] === undefined ? true : calories[k] ? false : null)
@@ -105,9 +107,11 @@ export function CalorieDots({ calories, goal, onSet }: Props) {
           <span className="gym-cal-sum">Splněno {metCount} z {logged} zapsaných dní</span>
         )}
       </div>
-      <button type="button" className="gym-cal-more" onClick={() => setBackfill((b) => !b)} aria-expanded={backfill}>
-        {backfill ? 'Hotovo' : logged <= 1 ? 'Doplnit zpětně předchozí dny' : 'Upravit předchozí dny'}
-      </button>
+      {(backfill || !pastLogged) && (
+        <button type="button" className="gym-cal-more" onClick={() => setBackfill((b) => !b)} aria-expanded={backfill}>
+          {backfill ? 'Hotovo' : 'Doplnit zpětně předchozí dny'}
+        </button>
+      )}
     </section>
   )
 }
