@@ -1,8 +1,8 @@
 import { EmptyState } from '../../components/business/shared'
 import { IconPlay, IconPlus, IconStar } from '../../components/Icons'
-import type { Routine, Workout } from './types'
+import { EXERCISE_TYPES, EXERCISE_TYPE_LABEL, type Exercise, type ExerciseType, type Routine, type Workout } from './types'
 import { sortRoutines } from './RoutinesList'
-import { formatDuration, formatKg, weekSummary } from './gymStats'
+import { formatDuration, formatKg, nextWorkout, recoveryStatus, relativeDay, weekSummary } from './gymStats'
 import { plural } from '../../lib/cs'
 
 interface Props {
@@ -15,14 +15,20 @@ interface Props {
   /** Doplní fáze progresu (souhrn týdne) */
   children?: React.ReactNode
   bodyWeight?: React.ReactNode
+  exerciseById: Map<string, Exercise>
+  recoveryDays: Record<ExerciseType, number>
 }
 
 const dayFmt = new Intl.DateTimeFormat('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric' })
-const lastFmt = new Intl.DateTimeFormat('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long' })
 
-export function GymOverview({ routines, workouts, hasActive, onStart, onStartEmpty, onOpenWorkout, children, bodyWeight }: Props) {
+export function GymOverview({ routines, workouts, hasActive, onStart, onStartEmpty, onOpenWorkout, children, bodyWeight, exerciseById, recoveryDays }: Props) {
   const quick = sortRoutines(routines).slice(0, 4)
   const week = weekSummary(workouts)
+  const now = Date.now()
+  const recovery = recoveryStatus(workouts, exerciseById, recoveryDays, now)
+  const next = nextWorkout(sortRoutines(routines), recovery, exerciseById, now)
+  const nextLabel = relativeDay(next.readyAt, now)
+  const nextToday = nextLabel === 'Dnes'
   return (
     <div className="biz-scroll">
       <div className="biz-title-row"><h2 className="biz-title">Gym</h2></div>
@@ -39,10 +45,37 @@ export function GymOverview({ routines, workouts, hasActive, onStart, onStartEmp
           <b>{formatKg(week.volume)}</b>
           <small>celkem {formatKg(week.totalVolume)}</small>
         </div>
-        <div className="biz-card gym-stat gym-stat-wide">
+        <div className="biz-card gym-stat">
           <span>Poslední trénink</span>
-          <b>{week.last ? lastFmt.format(week.last.startedAt) : '—'}</b>
+          <b>{week.last ? relativeDay(week.last.startedAt, now) : '—'}</b>
           <small>{week.last ? `${week.last.name} · ${formatDuration(week.last.durationSec)}` : 'Zatím žádný'}</small>
+        </div>
+        <button
+          type="button"
+          className={`biz-card gym-stat gym-next${nextToday ? ' ready' : ''}`}
+          onClick={() => next.routine && onStart(next.routine)}
+          disabled={!next.routine || hasActive}
+          aria-label={next.routine ? `Další trénink ${nextLabel}: ${next.routine.name}` : 'Další trénink'}
+        >
+          <span>Další trénink</span>
+          <b>{nextLabel}</b>
+          <small>{next.routine ? next.routine.name : 'Vytvoř si rutinu'}</small>
+          {nextToday && next.routine && !hasActive && <i className="gym-next-play"><IconPlay size={12} /></i>}
+        </button>
+        <div className="biz-card gym-recovery">
+          <span className="gym-recovery-title">Zotavení partií</span>
+          <div className="gym-recovery-parts">
+            {EXERCISE_TYPES.map((t) => {
+              const r = recovery[t]
+              const ready = r.readyAt <= now
+              return (
+                <div key={t} className={`gym-part${ready ? ' ready' : ''}`}>
+                  <b>{EXERCISE_TYPE_LABEL[t]}</b>
+                  <small>{ready ? 'Připraveno' : relativeDay(r.readyAt, now)}</small>
+                </div>
+              )
+            })}
+          </div>
         </div>
       </section>
 

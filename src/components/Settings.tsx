@@ -8,7 +8,7 @@ import { useSwipeDismiss } from '../hooks/useSwipeDismiss'
 import type { useNotifications } from '../hooks/useNotifications'
 import type { useBusiness } from '../hooks/useBusiness'
 import type { BusinessSettings } from '../types'
-import { DEFAULT_GYM_SETTINGS, type GymSettings } from '../features/gym/types'
+import { DEFAULT_GYM_SETTINGS, EXERCISE_TYPES, EXERCISE_TYPE_LABEL, type GymSettings } from '../features/gym/types'
 import { toCsv, monthlyCheckpoints } from '../lib/businessStats'
 import { JOB_STATUS_LABEL, EXPENSE_CATEGORY_LABEL } from '../lib/money'
 
@@ -98,6 +98,7 @@ export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, 
   }
 
   const gymSettings: GymSettings = { ...DEFAULT_GYM_SETTINGS, ...settings.gym }
+  const recoveryDays = { ...DEFAULT_GYM_SETTINGS.recoveryDays, ...settings.gym?.recoveryDays }
   const saveGym = async (patch: Partial<GymSettings>) => {
     if (!user) return
     try { await saveSettings(user.uid, { gym: { ...gymSettings, ...patch } }) }
@@ -376,6 +377,26 @@ export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, 
               ))}
             </select>
           </div>
+          <div className="settings-row settings-row-stack">
+            <span className="settings-row-label">Zotavení partií</span>
+            <div className="gym-recovery-settings">
+              {EXERCISE_TYPES.map((t) => (
+                <label key={t}>
+                  <span>{EXERCISE_TYPE_LABEL[t]}</span>
+                  <select
+                    className="settings-select"
+                    value={recoveryDays[t]}
+                    onChange={(e) => saveGym({ recoveryDays: { ...recoveryDays, [t]: Number(e.target.value) } })}
+                    aria-label={`Dny zotavení – ${EXERCISE_TYPE_LABEL[t]}`}
+                  >
+                    {[0, 1, 2, 3, 4, 5, 6, 7].map((n) => (
+                      <option key={n} value={n}>{n === 0 ? 'Bez pauzy' : `${n} ${n === 1 ? 'den' : n < 5 ? 'dny' : 'dní'}`}</option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </div>
+          </div>
           <div className="settings-row">
             <span className="settings-row-label">Týdenní vážení</span>
             <select
@@ -403,7 +424,7 @@ export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, 
             </div>
           )}
           <p className="settings-hint">
-            Připomínka vážení přijde jako notifikace a objeví se i v Úkolech; zapsaná váha ji na daný týden odškrtne.
+            Zotavení = kolik dní volna dostane partie po tréninku; podle toho Přehled navrhne další trénink. Připomínka vážení přijde jako notifikace a objeví se i v Úkolech; zapsaná váha ji na daný týden odškrtne.
             Když hotová série přesáhne práh, cvik dostane šipku ↑ „zvedni váhu“. Oblíbené rutiny označíš hvězdičkou v záložce Rutiny a budou vždy nahoře.
           </p>
         </div>

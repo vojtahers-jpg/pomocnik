@@ -1,4 +1,4 @@
-import type { Exercise, Routine, Workout, WorkoutExercise, WorkoutSet } from './types'
+import { EXERCISE_TYPES, type Exercise, type ExerciseType, type Routine, type Workout, type WorkoutExercise, type WorkoutSet } from './types'
 
 /** Objem série / cviku / tréninku = kg × opakování (jen hotové série). */
 export const setVolume = (s: WorkoutSet) => (s.done ? s.weight * s.reps : 0)
@@ -125,4 +125,78 @@ export function matchesWeighIn(due: number, day: number, time: string) {
   const d = new Date(due)
   const [h, m] = time.split(':').map(Number)
   return d.getDay() === day && d.getHours() === h && d.getMinutes() === m
+}
+
+// ── Zotavení partií a další trénink ─────────────────────────────────────────
+
+const DAY = 86_400_000
+/** Začátek kalendářního dne */
+export const dayStart = (t: number) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime() }
+/** Rozdíl v kalendářních dnech (b − a), odolný vůči změně času */
+export const dayDiff = (a: number, b: number) => Math.round((dayStart(b) - dayStart(a)) / DAY)
+const addDays = (t: number, n: number) => { const d = new Date(dayStart(t)); d.setDate(d.getDate() + n); return d.getTime() }
+
+/** „dnes“, „zítra“, „za 3 dny“ / „včera“, „před 3 dny“ */
+export function relativeDay(t: number, now = Date.now()) {
+  const n = dayDiff(now, t)
+  if (n === 0) return 'Dnes'
+  if (n === 1) return 'Zítra'
+  if (n === -1) return 'Včera'
+  if (n > 1) return n < 5 ? `Za ${n} dny` : `Za ${n} dní`
+  return `Před ${-n} dny`
+}
+
+export interface PartRecovery {
+  last: number | null // kdy naposledy trénováno
+  readyAt: number // začátek dne, kdy je partie připravená
+}
+
+/** Pro každou partii: kdy byla naposledy trénovaná a od kdy je zase připravená. */
+export function recoveryStatus(
+  workouts: Workout[],
+  byId: Map<string, Exercise>,
+  days: Record<ExerciseType, number>,
+  now = Date.now(),
+): Record<ExerciseType, PartRecovery> {
+  const out = {} as Record<ExerciseType, PartRecovery>
+  for (const t of EXERCISE_TYPES) out[t] = { last: null, readyAt: dayStart(now) }
+  for (const w of workouts) {
+    for (const e of w.exercises) {
+      const t = byId.get(e.exerciseId)?.type
+      if (!t || !e.sets.some((s) => s.done)) continue
+      if (out[t].last == null || w.startedAt > out[t].last!) out[t].last = w.startedAt
+    }
+  }
+  for (const t of EXERCISE_TYPES) {
+    const last = out[t].last
+    if (last != null) out[t].readyAt = Math.max(dayStart(now), addDays(last, (days[t] ?? 2) + 1))
+  }
+  return out
+}
+
+/** Partie, které rutina procvičuje */
+export const routineTypes = (r: Routine, byId: Map<string, Exercise>) =>
+  [...new Set(r.items.map((i) => byId.get(i.exerciseId)?.type).filter(Boolean))] as ExerciseType[]
+
+/**
+ * Doporučený další trénink: rutina, jejíž partie budou připravené nejdřív;
+ * při shodě ta, jejíž partie odpočívají nejdéle (pak pořadí – oblíbené první).
+ */
+export function nextWorkout(
+  routines: Routine[],
+  status: Record<ExerciseType, PartRecovery>,
+  byId: Map<string, Exercise>,
+  now = Date.now(),
+): { routine: Routine | null; readyAt: number } {
+  let best: { routine: Routine; readyAt: number; rested: number } | null = null
+  for (const r of routines) {
+    const types = routineTypes(r, byId)
+    if (!types.length) continue
+    const readyAt = Math.max(dayStart(now), ...types.map((t) => status[t].readyAt))
+    const rested = Math.max(...types.map((t) => status[t].last ?? 0)) // menší = déle odpočívá
+    if (!best || readyAt < best.readyAt || (readyAt === best.readyAt && rested < best.rested)) best = { routine: r, readyAt, rested }
+  }
+  if (best) return { routine: best.routine, readyAt: best.readyAt }
+  const any = Math.min(...EXERCISE_TYPES.map((t) => status[t].readyAt))
+  return { routine: null, readyAt: any }
 }

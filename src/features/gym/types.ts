@@ -74,6 +74,8 @@ export interface GymSettings {
   /** Týdenní vážení: den v týdnu (0 = neděle … 6 = sobota, jako Date.getDay), null = vypnuto */
   weighDay: number | null
   weighTime: string // „HH:MM“
+  /** Dny volna pro partii po tréninku (0 = může hned další den) */
+  recoveryDays: Record<ExerciseType, number>
 }
 
 /** Záznam tělesné váhy */
@@ -85,4 +87,6 @@ export interface BodyWeight {
   updatedAt: number
 }
 
-export const DEFAULT_GYM_SETTINGS: GymSettings = { unit: 'kg', restSec: 90, raiseThreshold: 8, seeded: false, weighDay: null, weighTime: '08:00' }
+export const DEFAULT_GYM_SETTINGS: GymSettings = { unit: 'kg', restSec: 90, raiseThreshold: 8, seeded: false, weighDay: null, weighTime: '08:00',
+  recoveryDays: { push: 2, pull: 2, legs: 2, core: 2 },
+}

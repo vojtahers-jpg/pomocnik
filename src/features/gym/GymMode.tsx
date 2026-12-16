@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { IconPlay } from '../../components/Icons'
 import { useSectionSwipe } from '../../hooks/useSectionSwipe'
-import type { Exercise, GymSettings, Routine, Workout } from './types'
+import { DEFAULT_GYM_SETTINGS, type Exercise, type GymSettings, type Routine, type Workout } from './types'
 import { useGym } from './useGym'
 import { GymTabBar, GYM_TAB_ORDER, type GymTab } from './GymTabBar'
 import { ExerciseLibrary } from './ExerciseLibrary'
@@ -106,6 +106,8 @@ export function GymMode({ uid, settingsLoaded, settings, toast, weighTask, onWei
               routines={gym.routines}
               workouts={gym.workouts}
               hasActive={!!active}
+              exerciseById={gym.exerciseById}
+              recoveryDays={{ ...DEFAULT_GYM_SETTINGS.recoveryDays, ...settings.recoveryDays }}
               onStart={startRoutine}
               onStartEmpty={startEmpty}
               onOpenWorkout={(w) => { setDetailW(w); setDetailWOpen(true) }}

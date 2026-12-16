@@ -69,3 +69,25 @@ describe('gym – týdenní vážení', () => {
     expect(matchesWeighIn(new Date(2026, 11, 21, 8, 0).getTime(), 1, '07:30')).toBe(false)
   })
 })
+
+describe('gym – zotavení a další trénink', () => {
+  it('partie je připravená po N dnech volna; doporučí rutinu s odpočatými partiemi', async () => {
+    const { recoveryStatus, nextWorkout, relativeDay, dayStart } = await import('./gymStats')
+    const byId = new Map([
+      ['a', { id: 'a', name: 'A', muscle: '', type: 'push' as const }],
+      ['b', { id: 'b', name: 'B', muscle: '', type: 'pull' as const }],
+    ])
+    const mon = new Date(2026, 11, 14, 18).getTime()
+    const tue = new Date(2026, 11, 15, 9).getTime()
+    const w = [{ id: 'w', name: 'Push', routineId: null, startedAt: mon, endedAt: mon, durationSec: 0, volume: 0,
+      exercises: [{ exerciseId: 'a', name: 'A', repMin: 8, repMax: 12, raiseWeight: false, sets: [{ weight: 50, reps: 8, done: true }] }] }]
+    const st = recoveryStatus(w as never, byId, { push: 2, pull: 2, legs: 2, core: 2 }, tue)
+    expect(new Date(st.push.readyAt)).toEqual(new Date(2026, 11, 17)) // po + 2 dny volna → čtvrtek
+    expect(st.pull.readyAt).toBe(dayStart(tue))
+    const r = (id: string, ex: string) => ({ id, name: id, favorite: false, items: [{ exerciseId: ex, sets: 3, repMin: 8, repMax: 12 }], createdAt: 0, updatedAt: 0 })
+    const n = nextWorkout([r('push', 'a'), r('pull', 'b')] as never, st, byId, tue)
+    expect(n.routine?.id).toBe('pull')
+    expect(relativeDay(n.readyAt, tue)).toBe('Dnes')
+    expect(relativeDay(st.push.readyAt, tue)).toBe('Za 2 dny')
+  })
+})
