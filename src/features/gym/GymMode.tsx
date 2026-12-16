@@ -10,6 +10,7 @@ import { RoutinesList } from './RoutinesList'
 import { RoutineSheet } from './RoutineSheet'
 import { BodyWeightCard, BodyWeightSheet } from './BodyWeight'
 import { ActiveBanner } from './ActiveBanner'
+import { CalorieDots } from './CalorieDots'
 import type { Task } from '../../types'
 import { GymOverview } from './GymOverview'
 import { WorkoutSession } from './WorkoutSession'
@@ -111,6 +112,7 @@ export function GymMode({ uid, settingsLoaded, settings, toast, weighTask, onWei
               onStart={startRoutine}
               onStartEmpty={startEmpty}
               onOpenWorkout={(w) => { setDetailW(w); setDetailWOpen(true) }}
+              calories={<CalorieDots calories={gym.calories} goal={settings.calorieGoal ?? null} onSet={gym.setCalorieDay} />}
               bodyWeight={
                 <BodyWeightCard
                   entries={gym.bodyWeights}

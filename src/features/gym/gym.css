@@ -490,3 +490,34 @@
 .gym-recovery-settings { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
 .gym-recovery-settings label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; }
 .gym-recovery-settings .settings-select { min-width: 0; }
+
+/* ── Kalorický cíl ────────────────────────────────────────────────────── */
+.gym-cal { display: flex; flex-direction: column; gap: 12px; }
+.gym-cal-streak { font-size: 13px; font-weight: 600; color: var(--warning); }
+.gym-cal-dots { display: grid; grid-template-columns: repeat(14, 1fr); gap: 2px; }
+.gym-cal-dot {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 4px 0; border: none; background: none; color: var(--text-muted); font: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.gym-cal-dot i {
+  width: 16px; height: 16px; border-radius: 50%;
+  background: color-mix(in srgb, var(--text-muted) 22%, transparent);
+  transition: background 200ms, transform 200ms var(--ease-out);
+}
+.gym-cal-dot:active i { transform: scale(0.8); }
+.gym-cal-dot.met i { background: var(--success); box-shadow: 0 0 8px color-mix(in srgb, var(--success) 45%, transparent); }
+.gym-cal-dot.miss i { background: var(--danger, #ff453a); }
+.gym-cal-dot.today i { outline: 2px solid var(--accent); outline-offset: 2px; }
+.gym-cal-dot small { font-size: 10px; line-height: 1; }
+.gym-cal-dot.today small { color: var(--accent-text); font-weight: 600; }
+.gym-cal-foot { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-muted); }
+.gym-cal-sum { font-size: 13px; }
+.gym-cal-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 6px 12px; border: none; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.gym-cal-btn.met { background: color-mix(in srgb, var(--success) 18%, transparent); color: var(--success); }
+.gym-cal-btn.miss { background: color-mix(in srgb, var(--danger, #ff453a) 16%, transparent); color: var(--danger, #ff453a); }
+.gym-cal-btn:active { transform: scale(0.96); }
+.gym-kcal-input { width: 110px; text-align: right; }

@@ -15,13 +15,14 @@ interface Props {
   /** Doplní fáze progresu (souhrn týdne) */
   children?: React.ReactNode
   bodyWeight?: React.ReactNode
+  calories?: React.ReactNode
   exerciseById: Map<string, Exercise>
   recoveryDays: Record<ExerciseType, number>
 }
 
 const dayFmt = new Intl.DateTimeFormat('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric' })
 
-export function GymOverview({ routines, workouts, hasActive, onStart, onStartEmpty, onOpenWorkout, children, bodyWeight, exerciseById, recoveryDays }: Props) {
+export function GymOverview({ routines, workouts, hasActive, onStart, onStartEmpty, onOpenWorkout, children, bodyWeight, calories, exerciseById, recoveryDays }: Props) {
   const quick = sortRoutines(routines).slice(0, 4)
   const week = weekSummary(workouts)
   const now = Date.now()
@@ -78,6 +79,8 @@ export function GymOverview({ routines, workouts, hasActive, onStart, onStartEmp
           </div>
         </div>
       </section>
+
+      {calories}
 
       {bodyWeight}
 

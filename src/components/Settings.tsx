@@ -398,6 +398,22 @@ export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, 
             </div>
           </div>
           <div className="settings-row">
+            <span className="settings-row-label">Kalorický cíl</span>
+            <input
+              type="number"
+              inputMode="numeric"
+              className="settings-select gym-kcal-input"
+              placeholder="kcal"
+              defaultValue={gymSettings.calorieGoal ?? ''}
+              key={gymSettings.calorieGoal ?? 'none'}
+              onBlur={(e) => {
+                const n = Math.round(Number(e.target.value))
+                saveGym({ calorieGoal: e.target.value && n > 0 ? n : null })
+              }}
+              aria-label="Denní kalorický cíl v kcal"
+            />
+          </div>
+          <div className="settings-row">
             <span className="settings-row-label">Týdenní vážení</span>
             <select
               className="settings-select"
@@ -424,7 +440,7 @@ export function Settings({ isOpen, onClose, user, settings, onSignInWithGoogle, 
             </div>
           )}
           <p className="settings-hint">
-            Zotavení = kolik dní volna dostane partie po tréninku; podle toho Přehled navrhne další trénink. Připomínka vážení přijde jako notifikace a objeví se i v Úkolech; zapsaná váha ji na daný týden odškrtne.
+            Puntíky kalorického cíle zapisuješ v Přehledu Gymu. Zotavení = kolik dní volna dostane partie po tréninku; podle toho Přehled navrhne další trénink. Připomínka vážení přijde jako notifikace a objeví se i v Úkolech; zapsaná váha ji na daný týden odškrtne.
             Když hotová série přesáhne práh, cvik dostane šipku ↑ „zvedni váhu“. Oblíbené rutiny označíš hvězdičkou v záložce Rutiny a budou vždy nahoře.
           </p>
         </div>

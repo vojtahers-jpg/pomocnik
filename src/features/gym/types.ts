@@ -76,6 +76,16 @@ export interface GymSettings {
   weighTime: string // „HH:MM“
   /** Dny volna pro partii po tréninku (0 = může hned další den) */
   recoveryDays: Record<ExerciseType, number>
+  /** Denní kalorický cíl (kcal), jen pro zobrazení; null = nezadán */
+  calorieGoal: number | null
+}
+
+/** Splnění kalorického cíle za den; id = „YYYY-MM-DD“ */
+export interface CalorieDay {
+  id: string
+  met: boolean
+  createdAt: number
+  updatedAt: number
 }
 
 /** Záznam tělesné váhy */
@@ -89,4 +99,5 @@ export interface BodyWeight {
 
 export const DEFAULT_GYM_SETTINGS: GymSettings = { unit: 'kg', restSec: 90, raiseThreshold: 8, seeded: false, weighDay: null, weighTime: '08:00',
   recoveryDays: { push: 2, pull: 2, legs: 2, core: 2 },
+  calorieGoal: null,
 }
