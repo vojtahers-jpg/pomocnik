@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { IconCheck } from '../../components/Icons'
 
 /** Klíč dne „YYYY-MM-DD“ v místním čase */
@@ -18,6 +19,7 @@ interface Props {
 
 /** Puntíky posledních 14 dní: zelená = kalorický cíl splněn, červená = nesplněn, šedá = nezapsáno. */
 export function CalorieDots({ calories, goal, onSet }: Props) {
+  const [backfill, setBackfill] = useState(false)
   const now = Date.now()
   const days = Array.from({ length: DAYS }, (_, i) => {
     const d = new Date(now)
@@ -68,6 +70,30 @@ export function CalorieDots({ calories, goal, onSet }: Props) {
         })}
       </div>
 
+      {backfill && (
+        <div className="gym-cal-backfill">
+          <div className="gym-cal-bf-head">
+            <span>Doplň předchozí dny</span>
+            <button type="button" className="gym-cal-btn met" onClick={() => days.slice(0, -1).forEach((t) => { const k = dayKey(t); if (calories[k] === undefined) onSet(k, true) })}>
+              Zbytek splněno
+            </button>
+          </div>
+          {days.slice(0, -1).reverse().map((t) => {
+            const k = dayKey(t)
+            const v = calories[k]
+            return (
+              <div key={k} className="gym-cal-bf-row">
+                <span>{full.format(t)}</span>
+                <div className="gym-cal-seg" role="group" aria-label={full.format(t)}>
+                  <button type="button" className={v === true ? 'on met' : ''} onClick={() => onSet(k, v === true ? null : true)} aria-label="Splněno">✓</button>
+                  <button type="button" className={v === false ? 'on miss' : ''} onClick={() => onSet(k, v === false ? null : false)} aria-label="Nesplněno">✕</button>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
+
       <div className="gym-cal-foot">
         {today === undefined ? (
           <>
@@ -76,9 +102,12 @@ export function CalorieDots({ calories, goal, onSet }: Props) {
             <button type="button" className="gym-cal-btn miss" onClick={() => onSet(todayKey, false)}>Nesplněno</button>
           </>
         ) : (
-          <span className="gym-cal-sum">{logged ? `Splněno ${metCount} z ${logged} zapsaných dní` : ''} · klepnutím na puntík změníš</span>
+          <span className="gym-cal-sum">Splněno {metCount} z {logged} zapsaných dní</span>
         )}
       </div>
+      <button type="button" className="gym-cal-more" onClick={() => setBackfill((b) => !b)} aria-expanded={backfill}>
+        {backfill ? 'Hotovo' : logged <= 1 ? 'Doplnit zpětně předchozí dny' : 'Upravit předchozí dny'}
+      </button>
     </section>
   )
 }
